@@ -1,0 +1,92 @@
+import { useState, type ReactNode } from "react";
+import { Link, NavLink } from "react-router-dom";
+import { Menu, X, Zap } from "lucide-react";
+import { bn } from "../i18n/bn";
+
+interface LayoutProps {
+  children: ReactNode;
+}
+
+export function Layout({ children }: LayoutProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `inline-flex items-center gap-2 rounded-lg px-3 py-2 text-base font-medium transition-colors ${
+      isActive
+        ? "bg-[var(--brand-tint)] text-[var(--brand-primary)]"
+        : "text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+    }`;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--brand-primary)] focus:px-4 focus:py-2 focus:text-white"
+      >
+        {bn.brand.skipToContent}
+      </a>
+
+      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
+          <Link
+            to="/"
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center gap-2.5 font-bold text-xl text-[var(--ink-primary)]"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-amber-300">
+              <Zap className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span>{bn.brand.name}</span>
+          </Link>
+
+          <nav aria-label="প্রধান নেভিগেশন" className="hidden items-center gap-1 md:flex">
+            <NavLink to="/" end className={navLinkClass}>
+              {bn.nav.home}
+            </NavLink>
+          </nav>
+
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] md:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={menuOpen ? bn.nav.closeMenu : bn.nav.openMenu}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </button>
+        </div>
+
+        {menuOpen && (
+          <nav
+            id="mobile-nav-drawer"
+            aria-label="মোবাইল নেভিগেশন"
+            className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 md:hidden"
+          >
+            <div className="flex flex-col gap-1">
+              <NavLink
+                to="/"
+                end
+                className={navLinkClass}
+                onClick={() => setMenuOpen(false)}
+              >
+                {bn.nav.home}
+              </NavLink>
+            </div>
+          </nav>
+        )}
+      </header>
+
+      <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">
+        {children}
+      </main>
+
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 py-5 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-medium text-[var(--ink-primary)]">{bn.brand.name}</p>
+          <p>{bn.footer.note}</p>
+        </div>
+      </footer>
+    </div>
+  );
+}

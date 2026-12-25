@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="ইলেকট্রিশিয়ান রহিম উদ্দিনের ইলাস্ট্রেশন">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6F4F0" />
+      <stop offset="100%" stop-color="#CFE7DF" />
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="32" fill="url(#bg)" />
+  <!-- Subtle technical grid arcs -->
+  <circle cx="195" cy="48" r="24" fill="#FEF3C7" opacity="0.9" />
+  <path d="M198 36l-10 13h7l-2 11 11-14h-7l1-10z" fill="#D97706" />
+  <!-- Shoulders / work shirt -->
+  <path d="M44 240c4-46 34-68 76-68s72 22 76 68H44z" fill="#0B5D4B" />
+  <path d="M96 172l24 26 24-26" fill="#084739" />
+  <rect x="136" y="196" width="24" height="18" rx="4" fill="#0F766E" stroke="#A7F3D0" stroke-width="2" />
+  <!-- Neck -->
+  <rect x="104" y="144" width="32" height="32" rx="12" fill="#D99B72" />
+  <!-- Head -->
+  <ellipse cx="120" cy="112" rx="42" ry="46" fill="#E3A87E" />
+  <!-- Ears -->
+  <circle cx="77" cy="114" r="9" fill="#D99B72" />
+  <circle cx="163" cy="114" r="9" fill="#D99B72" />
+  <!-- Hair -->
+  <path d="M78 104c0-28 18-44 42-44s42 16 42 44c-6-14-18-22-42-22s-36 8-42 22z" fill="#1F2937" />
+  <!-- Safety cap -->
+  <path d="M76 86c4-24 22-38 44-38s40 14 44 38H76z" fill="#F59E0B" />
+  <rect x="68" y="82" width="104" height="10" rx="5" fill="#D97706" />
+  <circle cx="120" cy="66" r="7" fill="#FFFBEB" />
+  <!-- Eyes & warm smile -->
+  <circle cx="104" cy="112" r="4" fill="#12212E" />
+  <circle cx="136" cy="112" r="4" fill="#12212E" />
+  <path d="M96 102c4-3 10-3 15 0" stroke="#1F2937" stroke-width="3" stroke-linecap="round" fill="none" />
+  <path d="M129 102c5-3 11-3 15 0" stroke="#1F2937" stroke-width="3" stroke-linecap="round" fill="none" />
+  <path d="M107 132c7 7 19 7 26 0" stroke="#7C2D12" stroke-width="3.5" stroke-linecap="round" fill="none" />
+  <!-- Mustache -->
+  <path d="M104 126c5-4 12-4 16-1 4-3 11-3 16 1" stroke="#1F2937" stroke-width="3" stroke-linecap="round" fill="none" />
+</svg>

@@ -1,0 +1,20 @@
+{
+  "name": "mistribhai",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "db:local:init": "node scripts/local-pg.mjs init",
+    "db:local:start": "node scripts/local-pg.mjs start",
+    "db:local:stop": "node scripts/local-pg.mjs stop",
+    "db:local:status": "node scripts/local-pg.mjs status",
+    "db:migrate": "pnpm --filter @mistribhai/api db:migrate",
+    "db:seed": "pnpm --filter @mistribhai/api db:seed",
+    "dev:api": "pnpm --filter @mistribhai/api dev",
+    "dev:web": "pnpm --filter @mistribhai/web dev",
+    "dev": "pnpm --parallel --filter @mistribhai/api --filter @mistribhai/web dev",
+    "build": "pnpm --filter @mistribhai/shared build && pnpm --filter @mistribhai/api build && pnpm --filter @mistribhai/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @mistribhai/shared test && pnpm --filter @mistribhai/api test"
+  }
+}
