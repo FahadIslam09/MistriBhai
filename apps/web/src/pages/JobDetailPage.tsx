@@ -25,6 +25,9 @@ import {
 } from "@mistribhai/shared";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { JobTimeline } from "../components/JobTimeline";
+import { PaymentSection } from "../components/PaymentSection";
+import { ReceiptSection } from "../components/ReceiptSection";
+import { ReviewSection } from "../components/ReviewSection";
 import { useRequestDraft } from "../context/RequestDraftContext";
 import { bn } from "../i18n/bn";
 import { ApiError, apiFetch } from "../lib/api";
@@ -631,34 +634,15 @@ export function JobDetailPage() {
         </section>
       )}
 
-      {/* STATE: awaiting_payment (basic view in Step 5; expanded in Step 6) */}
-      {job.state === "awaiting_payment" && (
-        <section className="space-y-4 rounded-2xl border-2 border-amber-300 bg-[var(--bg-surface)] p-5 sm:p-6">
-          <h2 className="text-xl font-bold text-[var(--ink-primary)]">
-            {bn.job.waitingPaymentTitle}
-          </h2>
-          <p className="text-2xl font-bold text-[var(--brand-primary)]">
-            {bn.common.total}: {formatTaka(job.finalAmountTk ?? job.visitFeeTk)}
-          </p>
-          <p className="text-sm text-[var(--ink-muted)]">
-            {bn.job.waitingPaymentDesc}
-          </p>
-        </section>
-      )}
+      {/* STATE: awaiting_payment */}
+      {job.state === "awaiting_payment" && <PaymentSection job={job} />}
 
-      {/* STATE: completed (basic view in Step 5; full receipt & review in Step 6) */}
+      {/* STATE: completed (Receipt + Review) */}
       {job.state === "completed" && (
-        <section className="space-y-3 rounded-2xl border border-emerald-200 bg-[var(--brand-tint)]/50 p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-xl font-bold text-[var(--brand-primary)]">
-            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-            <span>{bn.job.completedTitle}</span>
-          </h2>
-          {job.payment && (
-            <p className="text-base font-bold text-[var(--ink-primary)]">
-              {bn.common.total}: {formatTaka(job.payment.amountTk)}
-            </p>
-          )}
-        </section>
+        <>
+          <ReceiptSection job={job} />
+          <ReviewSection job={job} onJobUpdated={setJob} />
+        </>
       )}
 
       {/* STATE: expired */}

@@ -43,6 +43,9 @@ export const apiTextBn = {
     codeWrong: (remainingBn: string) =>
       `কোডটি সঠিক নয়। আরও ${remainingBn} বার চেষ্টা করতে পারবেন।`,
     notSampleElectrician: "ডেমো পেজ শুধুমাত্র নমুনা ইলেকট্রিশিয়ানের জন্য।",
+    reviewAlreadyExists: "এই কাজের জন্য আগেই রিভিউ দেওয়া হয়েছে।",
+    reviewWindowExpired: "রিভিউ দেওয়ার সময়সীমা (১৪ দিন) শেষ হয়ে গেছে।",
+    reviewNotAllowed: "কাজ সম্পন্ন হওয়ার পরই কেবল রিভিউ দেওয়া যাবে।",
   },
   emails: {
     verifySubject: "মিস্ত্রিভাই — আপনার ইমেইল যাচাই কোড",

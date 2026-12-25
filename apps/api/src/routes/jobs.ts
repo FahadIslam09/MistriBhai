@@ -9,6 +9,7 @@ import {
   digitsCodeSchema,
   paymentConfirmSchema,
   quoteInputSchema,
+  reviewInputSchema,
   toBanglaDigits,
   type JobState,
 } from "@mistribhai/shared";
@@ -1671,6 +1672,121 @@ export function createJobsRouter(deps: {
 
       const job = await getJobDetailForViewer(pool, jobId, "electrician");
       res.json({ job });
+    }
+  );
+
+  // POST /api/jobs/:id/review — Customer submits 1-5 star review once within review period (14 days)
+  router.post(
+    "/:id/review",
+    requireVerifiedUser,
+    requireRole("customer"),
+    async (req: Request, res: Response) => {
+      const jobId = req.params.id;
+      if (!isUuid(jobId)) {
+        res.status(404).json({ error: apiTextBn.common.notFound });
+        return;
+      }
+
+      const parsed = reviewInputSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json(formatZodError(parsed.error));
+        return;
+      }
+
+      const customer = req.user!;
+      const settings = await getAppSettings(pool);
+      const { stars, tags, comment } = parsed.data;
+
+      try {
+        const result = await withTransaction(pool, async (client) => {
+          const jobRes = await client.query<{
+            id: string;
+            customer_id: string;
+            electrician_id: string | null;
+            state: JobState;
+            completed_at: Date | null;
+            is_within_review_period: boolean;
+          }>(
+            `SELECT id, customer_id, electrician_id, state, completed_at,
+                    (completed_at IS NOT NULL AND NOW() <= completed_at + ($2::text || ' days')::interval) AS is_within_review_period
+             FROM jobs
+             WHERE id = $1
+             FOR UPDATE`,
+            [jobId, String(settings.reviewPeriodDays)]
+          );
+
+          const job = jobRes.rows[0];
+          if (!job) {
+            return { ok: false as const, status: 404, error: apiTextBn.common.notFound };
+          }
+          if (job.customer_id !== customer.id) {
+            return { ok: false as const, status: 403, error: apiTextBn.common.forbidden };
+          }
+          if (job.state !== "completed" || !job.electrician_id) {
+            return { ok: false as const, status: 409, error: apiTextBn.jobs.reviewNotAllowed };
+          }
+          if (!job.is_within_review_period) {
+            return { ok: false as const, status: 409, error: apiTextBn.jobs.reviewWindowExpired };
+          }
+
+          const existingReview = await client.query<{ id: string }>(
+            `SELECT id FROM reviews WHERE job_id = $1 LIMIT 1`,
+            [jobId]
+          );
+          if (existingReview.rows[0]) {
+            return { ok: false as const, status: 409, error: apiTextBn.jobs.reviewAlreadyExists };
+          }
+
+          await client.query(
+            `INSERT INTO reviews (
+               job_id, electrician_id, customer_id, reviewer_name,
+               stars, tags, comment, is_sample
+             )
+             VALUES ($1, $2, $3, $4, $5, $6, $7, FALSE)`,
+            [jobId, job.electrician_id, customer.id, customer.name, stars, tags, comment]
+          );
+
+          // Immediately recompute electrician's rating_sum and rating_count
+          await client.query(
+            `UPDATE electrician_profiles ep
+             SET rating_sum = COALESCE(r.sum_stars, 0),
+                 rating_count = COALESCE(r.cnt, 0),
+                 updated_at = NOW()
+             FROM (
+               SELECT electrician_id, SUM(stars)::int AS sum_stars, COUNT(*)::int AS cnt
+               FROM reviews
+               WHERE electrician_id = $1
+               GROUP BY electrician_id
+             ) r
+             WHERE ep.user_id = r.electrician_id`,
+            [job.electrician_id]
+          );
+
+          await client.query(
+            `INSERT INTO job_events (job_id, actor_id, actor_role, event_type, details)
+             VALUES ($1, $2, 'customer', 'review_submitted', $3::jsonb)`,
+            [jobId, customer.id, JSON.stringify({ stars })]
+          );
+
+          return { ok: true as const, electricianId: job.electrician_id };
+        });
+
+        if (!result.ok) {
+          res.status(result.status).json({ error: result.error });
+          return;
+        }
+
+        realtime.emitJobChanged(jobId, [customer.id, result.electricianId]);
+        const job = await getJobDetailForViewer(pool, jobId, "customer");
+        res.status(201).json({ job });
+      } catch (err: unknown) {
+        const pgErr = err as { code?: string; constraint?: string };
+        if (pgErr?.code === "23505" && pgErr.constraint === "reviews_job_id_key") {
+          res.status(409).json({ error: apiTextBn.jobs.reviewAlreadyExists });
+          return;
+        }
+        throw err;
+      }
     }
   );
 

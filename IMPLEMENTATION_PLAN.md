@@ -369,7 +369,7 @@ When the job is accepted, email the customer a link to this page. If the email f
 
 ## Step 6: Payment, receipt and review
 
-- [ ] Done
+- [x] Done
 
 **Payment screen (`awaiting_payment`)**
 - The bill: labour, materials and total, or only the visit fee.
