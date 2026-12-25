@@ -1,20 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  AlertCircle,
   AlertTriangle,
-  Banknote,
-  CheckCircle2,
+  Check,
   Clock,
-  KeyRound,
   Phone,
-  RefreshCw,
   RotateCcw,
-  ShieldCheck,
   Wifi,
   WifiOff,
   Wrench,
-  XCircle,
 } from "lucide-react";
 import {
   formatBangladeshDateTime,
@@ -29,6 +23,20 @@ import { JobTimeline } from "../components/JobTimeline";
 import { PaymentSection } from "../components/PaymentSection";
 import { ReceiptSection } from "../components/ReceiptSection";
 import { ReviewSection } from "../components/ReviewSection";
+import {
+  Bill,
+  Button,
+  CodeDisplay,
+  Countdown,
+  ElectricianSummary,
+  ErrorPlate,
+  LoadingPlate,
+  Notice,
+  PhoneNumber,
+  Plate,
+  Price,
+  type BillRowItem,
+} from "../components/ui";
 import { useRequestDraft } from "../context/RequestDraftContext";
 import { bn } from "../i18n/bn";
 import { ApiError, apiFetch } from "../lib/api";
@@ -193,28 +201,19 @@ export function JobDetailPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto flex max-w-2xl items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-base text-[var(--ink-muted)]">
-        <RefreshCw className="h-5 w-5 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
-        <span>{bn.common.loading}</span>
+      <div className="sb-container-medium">
+        <LoadingPlate />
       </div>
     );
   }
 
   if (error || !job) {
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-red-200 bg-[var(--danger-tint)] p-6">
-        <p className="flex items-center gap-2 text-base font-medium text-[var(--danger)]">
-          <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <span>{error || bn.notFound.title}</span>
-        </p>
-        <button
-          type="button"
-          onClick={() => void fetchJob()}
-          className="mt-4 inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white"
-        >
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          <span>{bn.common.retry}</span>
-        </button>
+      <div className="sb-container-medium">
+        <ErrorPlate
+          message={error || bn.notFound.title}
+          onRetry={() => void fetchJob()}
+        />
       </div>
     );
   }
@@ -222,426 +221,356 @@ export function JobDetailPage() {
   const remainingMs = new Date(job.searchDeadlineAt).getTime() - nowMs;
   const pendingQuote = job.pendingQuote;
 
+  const requestDetailRows: BillRowItem[] = [
+    { label: bn.request.location.areaLabel, value: job.area },
+    ...(job.address
+      ? [{ label: bn.request.location.addressLabel, value: job.address }]
+      : []),
+    ...(job.landmark
+      ? [{ label: bn.request.location.landmarkLabel, value: job.landmark }]
+      : []),
+  ];
+
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      {/* Header row */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-bold text-[var(--ink-primary)] sm:text-2xl">
-            {job.problemType.nameBn}
-          </h1>
-          <p className="text-sm text-[var(--ink-muted)]">
-            {bn.job.jobNumberLabel(toBanglaDigits(job.jobNumber))} —{" "}
-            {formatBangladeshDateTime(job.createdAt)}
-          </p>
-        </div>
-
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-            socketConnected
-              ? "bg-[var(--brand-tint)] text-[var(--brand-primary)]"
-              : "bg-[var(--bg-subtle)] text-[var(--ink-muted)]"
-          }`}
-        >
-          {socketConnected ? (
-            <Wifi className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          <span>
-            {socketConnected ? bn.job.liveConnected : bn.job.liveReconnecting}
+    <div className="sb-container-medium sb-stack-plates">
+      {/* Top header: problem name + job number in one row, date, live connection line */}
+      <header className="sb-stack" style={{ gap: 6 }}>
+        <div className="sb-between" style={{ alignItems: "baseline" }}>
+          <h1 className="sb-t-page">{job.problemType.nameBn}</h1>
+          <span className="sb-soft" style={{ fontWeight: 600 }}>
+            {bn.job.jobNumberLabel(toBanglaDigits(job.jobNumber))}
           </span>
-        </span>
-      </div>
-
-      {/* Progress timeline */}
-      <JobTimeline state={job.state} />
-
-      {actionError && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-red-200 bg-[var(--danger-tint)] p-4 text-sm font-medium text-[var(--danger)]"
-        >
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-          <span>{actionError}</span>
         </div>
-      )}
 
-      {/* STATE: searching */}
+        <div className="sb-between">
+          <span className="sb-small sb-soft">
+            {formatBangladeshDateTime(job.createdAt)}
+          </span>
+          <span
+            className={`sb-live-line ${socketConnected ? "sb-live-on" : ""}`}
+          >
+            {socketConnected ? (
+              <Wifi size={18} aria-hidden="true" />
+            ) : (
+              <WifiOff size={18} aria-hidden="true" />
+            )}
+            <span>
+              {socketConnected ? bn.job.liveConnected : bn.job.liveReconnecting}
+            </span>
+          </span>
+        </div>
+      </header>
+
+      {/* Breakers (or red message for expired / cancelled) */}
+      <JobTimeline state={job.state} hasPendingQuote={Boolean(pendingQuote)} />
+
+      {actionError && <Notice tone="bad">{actionError}</Notice>}
+
+      {/* STATE: searching (Waiting) */}
       {job.state === "searching" && (
-        <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
-          <div className="rounded-xl bg-[var(--brand-tint)] p-4 text-center">
-            <p className="text-xs font-semibold text-[var(--brand-primary)]">
+        <>
+          <Plate className="sb-stack" style={{ textAlign: "center", gap: 6 }}>
+            <p className="sb-soft" style={{ fontWeight: 600 }}>
               {bn.job.remainingTime}
             </p>
-            <p className="mt-1 text-4xl font-bold text-[var(--brand-primary)] tabular-nums">
-              {formatCountdownBn(remainingMs)}
-            </p>
-          </div>
+            <Countdown value={formatCountdownBn(remainingMs)} />
+          </Plate>
 
-          <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-[var(--amber-tint)] p-3.5 text-sm font-medium text-[var(--amber-ink)]">
-            <Clock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>{bn.messages.waiting}</span>
-          </div>
+          <Notice tone="warn" icon={<Clock size={22} aria-hidden="true" />}>
+            {bn.messages.waiting}
+          </Notice>
 
-          <button
-            type="button"
+          <Button
+            variant="danger"
             disabled={busyAction !== null}
             onClick={() => setConfirmCancelOpen(true)}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-red-300 bg-white px-5 py-2.5 text-base font-semibold text-[var(--danger)] hover:bg-[var(--danger-tint)] disabled:opacity-60"
           >
-            <XCircle className="h-5 w-5" aria-hidden="true" />
-            <span>{bn.job.cancelJobButton}</span>
-          </button>
-        </section>
+            {bn.job.cancelJobButton}
+          </Button>
+        </>
       )}
 
-      {/* STATE: accepted */}
+      {/* STATE: accepted (On the way — matches start-code-phone) */}
       {job.state === "accepted" && (
-        <section className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <>
           {job.electrician && (
-            <div className="flex flex-col gap-4 rounded-xl bg-[var(--bg-canvas)] p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3.5">
-                <img
-                  src={job.electrician.photoUrl}
-                  alt={job.electrician.name}
-                  className="h-16 w-16 rounded-xl border border-[var(--border-subtle)] bg-[var(--brand-tint)] object-cover"
-                />
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-bold text-[var(--ink-primary)]">
-                      {job.electrician.name}
-                    </h2>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--brand-tint)] px-2 py-0.5 text-xs font-semibold text-[var(--brand-primary)]">
-                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{bn.common.verified}</span>
-                    </span>
-                  </div>
-                  {job.electrician.phone && (
-                    <p className="mt-1 text-base font-bold text-[var(--ink-primary)] tabular-nums">
-                      {job.electrician.phone}
-                    </p>
-                  )}
-                </div>
-              </div>
-
+            <Plate className="sb-stack">
+              <ElectricianSummary
+                name={job.electrician.name}
+                photoUrl={job.electrician.photoUrl}
+                isVerified={job.electrician.isVerified}
+                isSample={job.electrician.isSample}
+                avatarSize="md"
+              />
               {job.electrician.phone && (
-                <a
+                <Button
+                  variant="outline"
                   href={`tel:${job.electrician.phone}`}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 py-2.5 text-base font-bold text-white hover:bg-[var(--brand-primary-hover)]"
+                  icon={<Phone size={21} strokeWidth={2.4} aria-hidden="true" />}
                 >
-                  <Phone className="h-5 w-5" aria-hidden="true" />
-                  <span>{bn.job.callElectrician}</span>
-                </a>
+                  <span className="sb-inline-btn-pair">
+                    <span>{bn.job.callElectrician}</span>
+                    <PhoneNumber phone={job.electrician.phone} />
+                  </span>
+                </Button>
               )}
-            </div>
+            </Plate>
           )}
 
-          {/* Huge 4-digit start code in English digits */}
-          <div className="rounded-2xl border-2 border-[var(--brand-primary)] bg-[var(--brand-tint)]/60 p-5 text-center">
-            <p className="flex items-center justify-center gap-1.5 text-sm font-bold text-[var(--brand-primary)]">
-              <KeyRound className="h-4 w-4" aria-hidden="true" />
-              <span>{bn.job.startCodeTitle}</span>
-            </p>
-            <p
+          <Plate className="sb-stack" style={{ textAlign: "center" }}>
+            <h2 className="sb-t-section">{bn.job.startCodeTitle}</h2>
+            <CodeDisplay
+              code={job.startCode ?? ""}
+              digits={4}
               data-testid="start-code-display"
-              className="mt-2 text-5xl font-bold tracking-[0.28em] text-[var(--ink-primary)] tabular-nums"
-            >
-              {job.startCode}
-            </p>
-            <p className="mt-2 text-sm text-[var(--ink-muted)]">
-              {bn.job.startCodeHint}
-            </p>
-
+            />
             {job.startCodeLocked && (
-              <div
-                role="alert"
-                className="mt-4 rounded-xl border border-red-300 bg-[var(--danger-tint)] p-3 text-sm font-semibold text-[var(--danger)]"
-              >
-                {bn.job.codeLockedWarning}
-              </div>
+              <Notice tone="bad">{bn.job.codeLockedWarning}</Notice>
             )}
+            <p className="sb-soft">{bn.job.startCodeHint}</p>
+          </Plate>
 
-            <button
-              type="button"
+          <div className="sb-pair">
+            <Button
+              variant="quiet"
               disabled={busyAction !== null}
+              busy={busyAction === "regen"}
+              busyText={bn.job.generatingCode}
               onClick={() =>
                 void runAction("regen", `/api/jobs/${job.id}/regenerate-code`)
               }
-              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--brand-primary)] bg-white px-4 py-2 text-sm font-bold text-[var(--brand-primary)] hover:bg-[var(--brand-tint)] disabled:opacity-60"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {busyAction === "regen"
-                  ? bn.job.generatingCode
-                  : bn.job.newCodeButton}
-              </span>
-            </button>
+              {bn.job.newCodeButton}
+            </Button>
+            <Button
+              variant="danger"
+              disabled={busyAction !== null}
+              onClick={() => setConfirmCancelOpen(true)}
+            >
+              {bn.job.cancelJobButton}
+            </Button>
           </div>
-
-          <button
-            type="button"
-            disabled={busyAction !== null}
-            onClick={() => setConfirmCancelOpen(true)}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-red-300 bg-white px-5 py-2.5 text-base font-semibold text-[var(--danger)] hover:bg-[var(--danger-tint)] disabled:opacity-60"
-          >
-            <XCircle className="h-5 w-5" aria-hidden="true" />
-            <span>{bn.job.cancelJobButton}</span>
-          </button>
-        </section>
+        </>
       )}
 
-      {/* STATE: arrived (no quote waiting) */}
+      {/* STATE: arrived (Inspecting — no quote waiting) */}
       {job.state === "arrived" && !pendingQuote && (
-        <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
-          <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-tint)] text-[var(--brand-primary)]">
-              <Wrench className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="text-lg font-bold text-[var(--ink-primary)]">
-                {bn.job.inspectingTitle}
-              </h2>
-              <p className="mt-1 text-sm text-[var(--ink-muted)]">
-                {bn.job.inspectingDesc}
-              </p>
+        <>
+          <Plate>
+            <div className="sb-trust-row">
+              <span className="sb-trust-icon">
+                <Wrench size={26} aria-hidden="true" />
+              </span>
+              <div className="sb-stack" style={{ gap: 6 }}>
+                <h2 className="sb-t-section">{bn.job.inspectingTitle}</h2>
+                <p className="sb-soft">{bn.job.inspectingDesc}</p>
+              </div>
             </div>
-          </div>
+          </Plate>
 
-          <button
-            type="button"
+          <Button
+            variant="quiet"
             disabled={busyAction !== null}
             onClick={() => setConfirmEndVisitOpen(true)}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-60"
           >
-            <Banknote className="h-4 w-4" aria-hidden="true" />
-            <span>
-              {bn.job.endVisitButton} ({bn.common.visitFee}:{" "}
-              {formatTaka(job.visitFeeTk)})
+            <span className="sb-inline-btn-pair">
+              <span>{bn.job.endVisitButton}</span>
+              <Price amount={job.visitFeeTk} />
             </span>
-          </button>
-        </section>
+          </Button>
+        </>
       )}
 
-      {/* STATE: arrived (quote waiting) */}
+      {/* STATE: arrived (Price waiting — matches price-approval-phone) */}
       {job.state === "arrived" && pendingQuote && (
-        <section className="space-y-4 rounded-2xl border-2 border-[var(--brand-primary)] bg-[var(--bg-surface)] p-5 sm:p-6">
-          <h2 className="text-xl font-bold text-[var(--ink-primary)]">
-            {bn.job.quoteTitle}
-          </h2>
+        <>
+          <h2 className="sb-t-section">{bn.job.quoteTitle}</h2>
 
-          <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4">
-            <div className="flex items-center justify-between py-3 text-base">
-              <span className="text-[var(--ink-muted)]">{bn.common.labour}</span>
-              <span className="font-semibold text-[var(--ink-primary)]">
-                {formatTaka(pendingQuote.labourTk)}
-              </span>
-            </div>
-            <div className="flex items-center justify-between py-3 text-base">
-              <span className="text-[var(--ink-muted)]">
-                {bn.common.materials}
-              </span>
-              <span className="font-semibold text-[var(--ink-primary)]">
-                {formatTaka(pendingQuote.materialsTk)}
-              </span>
-            </div>
-            <div className="flex items-center justify-between py-3 text-lg">
-              <span className="font-bold text-[var(--ink-primary)]">
-                {bn.common.total}
-              </span>
-              <span className="font-bold text-[var(--brand-primary)]">
-                {formatTaka(pendingQuote.totalTk)}
-              </span>
-            </div>
-          </div>
+          <Plate current>
+            <Bill
+              rows={[
+                { label: bn.common.labour, amount: pendingQuote.labourTk },
+                { label: bn.common.materials, amount: pendingQuote.materialsTk },
+              ]}
+              total={{ label: bn.common.total, amount: pendingQuote.totalTk }}
+            />
+          </Plate>
 
           {pendingQuote.note && (
-            <div className="rounded-xl bg-[var(--bg-canvas)] p-3.5 text-sm">
-              <p className="font-semibold text-[var(--ink-muted)]">
-                {bn.job.quoteNoteLabel}:
+            <Plate className="sb-stack" style={{ gap: 4 }}>
+              <p className="sb-soft" style={{ fontWeight: 600 }}>
+                {bn.job.quoteNoteLabel}
               </p>
-              <p className="mt-1 text-[var(--ink-primary)]">
-                {pendingQuote.note}
-              </p>
-            </div>
+              <p style={{ fontSize: 18 }}>{pendingQuote.note}</p>
+            </Plate>
           )}
 
-          <p className="flex items-start gap-2 rounded-lg bg-[var(--brand-tint)] p-3 text-sm font-medium text-[var(--brand-primary)]">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p className="sb-visit-waive">
+            <Check size={22} strokeWidth={2.6} aria-hidden="true" />
             <span>{bn.messages.visitFeeNote}</span>
           </p>
 
-          <div className="space-y-2.5 pt-1">
-            <button
-              type="button"
+          <div className="sb-stack">
+            <Button
+              variant="main"
               disabled={busyAction !== null}
+              busy={busyAction === "approve"}
+              icon={<Check size={23} strokeWidth={2.4} aria-hidden="true" />}
               onClick={() =>
                 void runAction(
                   "approve",
                   `/api/jobs/${job.id}/quotes/${pendingQuote.id}/approve`
                 )
               }
-              className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-6 py-3 text-lg font-bold text-white hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
             >
-              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-              <span>{bn.job.approvePrice}</span>
-            </button>
+              {bn.job.approvePrice}
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant="danger"
               disabled={busyAction !== null}
               onClick={() => setConfirmRejectQuoteId(pendingQuote.id)}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-red-300 bg-white px-5 py-2.5 text-base font-semibold text-[var(--danger)] hover:bg-[var(--danger-tint)] disabled:opacity-60"
             >
-              <XCircle className="h-5 w-5" aria-hidden="true" />
-              <span>{bn.job.rejectPrice}</span>
-            </button>
+              {bn.job.rejectPrice}
+            </Button>
 
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={() => setConfirmEndVisitOpen(true)}
-              className="w-full py-2 text-center text-sm font-medium text-[var(--ink-muted)] hover:underline"
-            >
-              {bn.job.endVisitButton} ({bn.common.visitFee}:{" "}
-              {formatTaka(job.visitFeeTk)})
-            </button>
+            <div style={{ display: "flex", justifyContent: "center" }}>
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={() => setConfirmEndVisitOpen(true)}
+                className="sb-end-visit-link"
+              >
+                <span>{bn.job.endVisitButton}</span>
+                <Price amount={job.visitFeeTk} />
+              </button>
+            </div>
           </div>
-        </section>
+        </>
       )}
 
-      {/* STATE: in_progress */}
+      {/* STATE: in_progress (Working) */}
       {job.state === "in_progress" && (
-        <section className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
-          {/* Approved price summary */}
-          <div className="rounded-xl bg-[var(--bg-canvas)] p-4">
-            <p className="text-sm font-semibold text-[var(--ink-muted)]">
-              {bn.job.approvedPriceTitle}
-            </p>
-            <p className="mt-1 text-2xl font-bold text-[var(--brand-primary)]">
-              {formatTaka(job.approvedTotalTk)}
-            </p>
-            <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              {bn.common.labour}: {formatTaka(job.approvedLabourTk)} +{" "}
-              {bn.common.materials}: {formatTaka(job.approvedMaterialsTk)}
-            </p>
-          </div>
-
-          {/* Extra quote waiting (if any) */}
+        <>
+          {/* Extra quote waiting comes FIRST in a current plate */}
           {pendingQuote && (
-            <div className="space-y-4 rounded-2xl border-2 border-amber-400 bg-[var(--amber-tint)]/40 p-4 sm:p-5">
-              <h2 className="text-lg font-bold text-[var(--ink-primary)]">
-                {bn.job.extraQuoteTitle}
-              </h2>
-              <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-white px-4 text-sm sm:text-base">
-                <div className="flex justify-between py-2.5">
-                  <span className="text-[var(--ink-muted)]">{bn.common.labour}</span>
-                  <span className="font-semibold">
-                    {formatTaka(pendingQuote.labourTk)}
-                  </span>
-                </div>
-                <div className="flex justify-between py-2.5">
-                  <span className="text-[var(--ink-muted)]">
-                    {bn.common.materials}
-                  </span>
-                  <span className="font-semibold">
-                    {formatTaka(pendingQuote.materialsTk)}
-                  </span>
-                </div>
-                <div className="flex justify-between py-2.5">
-                  <span className="text-[var(--ink-muted)]">
-                    {bn.job.previousApprovedTotal}
-                  </span>
-                  <span className="font-semibold">
-                    {formatTaka(job.approvedTotalTk)}
-                  </span>
-                </div>
-                <div className="flex justify-between py-2.5 text-base font-bold text-[var(--brand-primary)]">
-                  <span>{bn.job.newCombinedTotal}</span>
-                  <span>
-                    {formatTaka(job.approvedTotalTk + pendingQuote.totalTk)}
-                  </span>
-                </div>
-              </div>
+            <Plate
+              current
+              title={bn.job.extraQuoteTitle}
+              className="sb-stack"
+            >
+              <Bill
+                rows={[
+                  { label: bn.common.labour, amount: pendingQuote.labourTk },
+                  {
+                    label: bn.common.materials,
+                    amount: pendingQuote.materialsTk,
+                  },
+                  {
+                    label: bn.job.previousApprovedTotal,
+                    amount: job.approvedTotalTk,
+                  },
+                ]}
+                total={{
+                  label: bn.job.newCombinedTotal,
+                  amount: job.approvedTotalTk + pendingQuote.totalTk,
+                }}
+              />
 
               {pendingQuote.note && (
-                <p className="text-sm text-[var(--ink-primary)]">
-                  {bn.job.quoteNoteLabel}: {pendingQuote.note}
+                <p>
+                  <strong className="sb-soft">
+                    {bn.job.quoteNoteLabel}:{" "}
+                  </strong>
+                  {pendingQuote.note}
                 </p>
               )}
 
-              <div className="flex flex-col gap-2.5 sm:flex-row">
-                <button
-                  type="button"
+              <div className="sb-stack">
+                <Button
+                  variant="main"
                   disabled={busyAction !== null}
+                  busy={busyAction === "approve-extra"}
+                  icon={<Check size={23} strokeWidth={2.4} aria-hidden="true" />}
                   onClick={() =>
                     void runAction(
                       "approve-extra",
                       `/api/jobs/${job.id}/quotes/${pendingQuote.id}/approve`
                     )
                   }
-                  className="inline-flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-base font-bold text-white hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
                 >
-                  <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                  <span>{bn.job.approvePrice}</span>
-                </button>
-                <button
-                  type="button"
+                  {bn.job.approvePrice}
+                </Button>
+                <Button
+                  variant="danger"
                   disabled={busyAction !== null}
                   onClick={() => setConfirmRejectQuoteId(pendingQuote.id)}
-                  className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl border border-red-300 bg-white px-4 py-2.5 text-base font-semibold text-[var(--danger)] hover:bg-[var(--danger-tint)] disabled:opacity-60"
                 >
-                  <XCircle className="h-5 w-5" aria-hidden="true" />
-                  <span>{bn.job.rejectPrice}</span>
-                </button>
+                  {bn.job.rejectPrice}
+                </Button>
               </div>
-            </div>
+            </Plate>
           )}
 
-          {/* Huge 4-digit finish code in English digits */}
-          <div className="rounded-2xl border-2 border-[var(--brand-primary)] bg-[var(--brand-tint)]/60 p-5 text-center">
-            <p className="flex items-center justify-center gap-1.5 text-sm font-bold text-[var(--brand-primary)]">
-              <KeyRound className="h-4 w-4" aria-hidden="true" />
-              <span>{bn.job.finishCodeTitle}</span>
-            </p>
-            <p
+          {/* Finish code plate with warning ALWAYS visible */}
+          <Plate className="sb-stack" style={{ textAlign: "center" }}>
+            <h2 className="sb-t-section">{bn.job.finishCodeTitle}</h2>
+            <CodeDisplay
+              code={job.finishCode ?? ""}
+              digits={4}
               data-testid="finish-code-display"
-              className="mt-2 text-5xl font-bold tracking-[0.28em] text-[var(--ink-primary)] tabular-nums"
-            >
-              {job.finishCode}
-            </p>
-
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-300 bg-[var(--amber-tint)] p-3 text-left text-sm font-bold text-[var(--amber-ink)]">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>{bn.messages.finishCodeWarning}</span>
-            </div>
-
+            />
             {job.finishCodeLocked && (
-              <div
-                role="alert"
-                className="mt-3 rounded-xl border border-red-300 bg-[var(--danger-tint)] p-3 text-sm font-semibold text-[var(--danger)]"
-              >
-                {bn.job.codeLockedWarning}
-              </div>
+              <Notice tone="bad">{bn.job.codeLockedWarning}</Notice>
             )}
-
-            <button
-              type="button"
+            <Notice
+              tone="warn"
+              icon={<AlertTriangle size={22} aria-hidden="true" />}
+            >
+              {bn.messages.finishCodeWarning}
+            </Notice>
+            <Button
+              variant="quiet"
               disabled={busyAction !== null}
+              busy={busyAction === "regen"}
+              busyText={bn.job.generatingCode}
               onClick={() =>
                 void runAction("regen", `/api/jobs/${job.id}/regenerate-code`)
               }
-              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--brand-primary)] bg-white px-4 py-2 text-sm font-bold text-[var(--brand-primary)] hover:bg-[var(--brand-tint)] disabled:opacity-60"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {busyAction === "regen"
-                  ? bn.job.generatingCode
-                  : bn.job.newCodeButton}
-              </span>
-            </button>
-          </div>
-        </section>
+              {bn.job.newCodeButton}
+            </Button>
+          </Plate>
+
+          {/* Approved price plate */}
+          <Plate title={bn.job.approvedPriceTitle}>
+            <Bill
+              rows={[
+                { label: bn.common.labour, amount: job.approvedLabourTk },
+                { label: bn.common.materials, amount: job.approvedMaterialsTk },
+                {
+                  label: bn.common.visitFee,
+                  value: bn.payment.visitFeeWaived,
+                  softValue: true,
+                },
+                ...(pendingQuote
+                  ? [
+                      {
+                        label: bn.common.total,
+                        amount: job.approvedTotalTk,
+                        priceVariant: "bill" as const,
+                      },
+                    ]
+                  : []),
+              ]}
+              total={
+                pendingQuote
+                  ? undefined
+                  : { label: bn.common.total, amount: job.approvedTotalTk }
+              }
+            />
+          </Plate>
+        </>
       )}
 
       {/* STATE: awaiting_payment */}
@@ -657,91 +586,57 @@ export function JobDetailPage() {
 
       {/* STATE: expired */}
       {job.state === "expired" && (
-        <section className="space-y-4 rounded-2xl border border-red-200 bg-[var(--bg-surface)] p-5 sm:p-6">
-          <h2 className="text-xl font-bold text-[var(--danger)]">
-            {bn.job.expiredTitle}
-          </h2>
-          <p className="text-sm text-[var(--ink-muted)] sm:text-base">
-            {bn.job.expiredDesc}
-          </p>
-          <button
-            type="button"
+        <Plate className="sb-stack">
+          <h2 className="sb-t-section">{bn.job.expiredTitle}</h2>
+          <p className="sb-soft">{bn.job.expiredDesc}</p>
+          <Button
+            variant="main"
+            icon={<RotateCcw size={21} aria-hidden="true" />}
             onClick={handleRetryOrRequestAgain}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-6 py-3 text-base font-bold text-white hover:bg-[var(--brand-primary-hover)]"
           >
-            <RotateCcw className="h-5 w-5" aria-hidden="true" />
-            <span>{bn.common.retry}</span>
-          </button>
-        </section>
+            {bn.common.retry}
+          </Button>
+        </Plate>
       )}
 
       {/* STATE: cancelled */}
       {job.state === "cancelled" && (
-        <section className="space-y-4 rounded-2xl border border-red-200 bg-[var(--bg-surface)] p-5 sm:p-6">
-          <h2 className="text-xl font-bold text-[var(--danger)]">
-            {bn.job.cancelledTitle}
-          </h2>
-          <p className="text-sm text-[var(--ink-muted)] sm:text-base">
-            {bn.job.cancelledDesc}
-          </p>
-          <button
-            type="button"
+        <Plate className="sb-stack">
+          <h2 className="sb-t-section">{bn.job.cancelledTitle}</h2>
+          <p className="sb-soft">{bn.job.cancelledDesc}</p>
+          <Button
+            variant="main"
+            icon={<RotateCcw size={21} aria-hidden="true" />}
             onClick={handleRetryOrRequestAgain}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-6 py-3 text-base font-bold text-white hover:bg-[var(--brand-primary-hover)]"
           >
-            <RotateCcw className="h-5 w-5" aria-hidden="true" />
-            <span>{bn.job.requestAgain}</span>
-          </button>
-        </section>
+            {bn.job.requestAgain}
+          </Button>
+        </Plate>
       )}
 
-      {/* Request summary card */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-2.5 text-sm">
-        <h2 className="text-base font-bold text-[var(--ink-primary)]">
-          {bn.job.requestSummaryTitle}
-        </h2>
-        <p>
-          <span className="font-semibold text-[var(--ink-muted)]">
-            {bn.request.location.areaLabel}:{" "}
-          </span>
-          <span className="text-[var(--ink-primary)]">{job.area}</span>
-        </p>
-        {job.address && (
-          <p>
-            <span className="font-semibold text-[var(--ink-muted)]">
-              {bn.request.location.addressLabel}:{" "}
-            </span>
-            <span className="text-[var(--ink-primary)]">{job.address}</span>
-          </p>
-        )}
-        {job.landmark && (
-          <p>
-            <span className="font-semibold text-[var(--ink-muted)]">
-              {bn.request.location.landmarkLabel}:{" "}
-            </span>
-            <span className="text-[var(--ink-primary)]">{job.landmark}</span>
-          </p>
-        )}
+      {/* Request details plate */}
+      <Plate title={bn.job.requestSummaryTitle} className="sb-stack">
+        <Bill facts rows={requestDetailRows} />
         {job.description && (
           <p>
-            <span className="font-semibold text-[var(--ink-muted)]">
+            <strong className="sb-soft">
               {bn.request.problem.descriptionLabel}:{" "}
-            </span>
-            <span className="text-[var(--ink-primary)]">{job.description}</span>
+            </strong>
+            {job.description}
           </p>
         )}
         {job.photoUrl && (
-          <div className="pt-2">
+          <div>
             <img
               src={job.photoUrl}
               alt={bn.request.problem.photoLabel}
-              className="max-h-48 rounded-xl border border-[var(--border-subtle)] object-cover"
+              className="sb-job-photo"
             />
           </div>
         )}
-      </section>
+      </Plate>
 
-      {/* Detailed chronological timeline */}
+      {/* Chronological events timeline plate */}
       <JobEventsTimeline events={job.events} />
 
       {/* Confirmation dialogs */}
@@ -749,7 +644,7 @@ export function JobDetailPage() {
         open={confirmCancelOpen}
         title={bn.job.cancelConfirmTitle}
         description={bn.job.cancelConfirmDesc}
-        confirmLabel={bn.common.cancel}
+        confirmLabel={bn.job.cancelJobButton}
         busy={busyAction === "cancel"}
         onClose={() => setConfirmCancelOpen(false)}
         onConfirm={async () => {

@@ -1,13 +1,22 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-import { AlertCircle, CheckCircle2, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import {
   REVIEW_TAG_KEYS,
   formatBangladeshDate,
-  toBanglaDigits,
   type JobDetailDto,
   type ReviewTagKey,
 } from "@mistribhai/shared";
+import {
+  Badge,
+  Button,
+  Field,
+  Notice,
+  Plate,
+  SmallSwitch,
+  StarPicker,
+  StarRatingRow,
+  TextLink,
+} from "./ui";
 import { bn } from "../i18n/bn";
 import { ApiError, apiFetch } from "../lib/api";
 
@@ -27,64 +36,37 @@ export function ReviewSection({ job, onJobUpdated }: ReviewSectionProps) {
   // Show saved review if already submitted
   if (job.review) {
     return (
-      <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--brand-primary)]">
-            <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-            <span>{bn.review.submittedTitle}</span>
-          </h2>
-          <span className="text-xs text-[var(--ink-muted)]">
+      <Plate
+        title={bn.review.submittedTitle}
+        headerRight={
+          <span className="sb-small sb-soft">
             {formatBangladeshDate(job.review.createdAt)}
           </span>
-        </div>
-
-        <div className="flex items-center gap-1">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star
-              key={i}
-              className={`h-5 w-5 ${
-                i < job.review!.stars
-                  ? "fill-amber-400 text-amber-500"
-                  : "text-slate-300"
-              }`}
-              aria-hidden="true"
-            />
-          ))}
-          <span className="ml-1.5 text-sm font-bold text-[var(--ink-primary)]">
-            {toBanglaDigits(job.review.stars)}/৫
-          </span>
-        </div>
+        }
+        className="sb-stack"
+      >
+        <StarRatingRow stars={job.review.stars} />
 
         {job.review.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="sb-wrap">
             {job.review.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-md bg-[var(--brand-tint)] px-2.5 py-0.5 text-xs font-semibold text-[var(--brand-primary)]"
-              >
+              <Badge key={tag} tone="good">
                 {bn.reviewTags[tag] ?? tag}
-              </span>
+              </Badge>
             ))}
           </div>
         )}
 
-        {job.review.comment && (
-          <p className="text-sm text-[var(--ink-primary)]">
-            {job.review.comment}
-          </p>
-        )}
+        {job.review.comment && <p>{job.review.comment}</p>}
 
         {job.electrician && (
-          <p className="pt-1 text-sm">
-            <Link
-              to={`/electricians/${job.electrician.id}`}
-              className="font-semibold text-[var(--brand-primary)] hover:underline"
-            >
+          <div>
+            <TextLink to={`/electricians/${job.electrician.id}`}>
               {bn.review.viewElectricianProfile}
-            </Link>
-          </p>
+            </TextLink>
+          </div>
         )}
-      </section>
+      </Plate>
     );
   }
 
@@ -94,16 +76,10 @@ export function ReviewSection({ job, onJobUpdated }: ReviewSectionProps) {
 
   if (skipped) {
     return (
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm">
-        <span className="text-[var(--ink-muted)]">{bn.review.skippedNote}</span>
-        <button
-          type="button"
-          onClick={() => setSkipped(false)}
-          className="font-semibold text-[var(--brand-primary)] hover:underline"
-        >
-          {bn.review.title}
-        </button>
-      </section>
+      <Plate className="sb-between">
+        <span className="sb-soft">{bn.review.skippedNote}</span>
+        <TextLink onClick={() => setSkipped(false)}>{bn.review.title}</TextLink>
+      </Plate>
     );
   }
 
@@ -139,134 +115,80 @@ export function ReviewSection({ job, onJobUpdated }: ReviewSectionProps) {
   }
 
   return (
-    <section
-      id="review-section"
-      className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6"
-    >
-      <div>
-        <h2 className="text-xl font-bold text-[var(--ink-primary)]">
-          {bn.review.title}
-        </h2>
-        <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          {bn.review.subtitle}
-        </p>
-      </div>
+    <div id="review-section">
+      <Plate title={bn.review.title} className="sb-stack">
+        <p className="sb-soft">{bn.review.subtitle}</p>
 
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-red-200 bg-[var(--danger-tint)] p-3 text-sm font-medium text-[var(--danger)]"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
-        </div>
-      )}
+        {error && <Notice tone="bad">{error}</Notice>}
 
-      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-        {/* Star selector */}
-        <fieldset>
-          <legend className="text-sm font-semibold text-[var(--ink-primary)]">
-            {bn.review.starsLabel} ({bn.common.required})
-          </legend>
-          <div className="mt-2 flex items-center gap-2">
-            {[1, 2, 3, 4, 5].map((value) => {
-              const filled = value <= stars;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  aria-label={`${toBanglaDigits(value)} স্টার`}
-                  aria-pressed={stars === value}
-                  onClick={() => {
-                    setStars(value);
-                    if (error) setError("");
-                  }}
-                  className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-white hover:bg-[var(--amber-tint)]/40"
-                >
-                  <Star
-                    className={`h-7 w-7 ${
-                      filled
-                        ? "fill-amber-400 text-amber-500"
-                        : "text-slate-300"
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
+        <form onSubmit={handleSubmit} className="sb-stack" noValidate>
+          <fieldset
+            className="sb-stack"
+            style={{ border: 0, margin: 0, padding: 0, gap: 8 }}
+          >
+            <legend className="sb-label">
+              {bn.review.starsLabel} ({bn.common.required})
+            </legend>
+            <StarPicker
+              value={stars}
+              onChange={(value) => {
+                setStars(value);
+                if (error) setError("");
+              }}
+            />
+          </fieldset>
 
-        {/* Optional tags */}
-        <fieldset>
-          <legend className="text-sm font-semibold text-[var(--ink-primary)]">
-            {bn.review.tagsLabel} ({bn.common.optional})
-          </legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {REVIEW_TAG_KEYS.map((tagKey) => {
-              const selected = tags.includes(tagKey);
-              return (
-                <button
+          <fieldset
+            className="sb-stack"
+            style={{ border: 0, margin: 0, padding: 0, gap: 8 }}
+          >
+            <legend className="sb-label">
+              {bn.review.tagsLabel} ({bn.common.optional})
+            </legend>
+            <div className="sb-wrap">
+              {REVIEW_TAG_KEYS.map((tagKey) => (
+                <SmallSwitch
                   key={tagKey}
-                  type="button"
-                  aria-pressed={selected}
+                  on={tags.includes(tagKey)}
                   onClick={() => toggleTag(tagKey)}
-                  className={`min-h-[42px] rounded-full border-2 px-4 py-1.5 text-sm font-semibold transition-colors ${
-                    selected
-                      ? "border-[var(--brand-primary)] bg-[var(--brand-tint)] text-[var(--brand-primary)]"
-                      : "border-[var(--border-subtle)] bg-white text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
-                  }`}
                 >
                   {bn.reviewTags[tagKey]}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
+                </SmallSwitch>
+              ))}
+            </div>
+          </fieldset>
 
-        {/* Optional comment */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <label
-              htmlFor="review-comment"
-              className="text-sm font-semibold text-[var(--ink-primary)]"
-            >
-              {bn.review.commentLabel} ({bn.common.optional})
-            </label>
-            <span className="text-xs text-[var(--ink-muted)] tabular-nums">
-              {toBanglaDigits(comment.length)}/{toBanglaDigits(500)}
-            </span>
-          </div>
-          <textarea
+          <Field
             id="review-comment"
-            rows={3}
+            label={`${bn.review.commentLabel} (${bn.common.optional})`}
+            multiline
+            showCount
             maxLength={500}
             placeholder={bn.review.commentPlaceholder}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-white px-3.5 py-2.5 text-base text-[var(--ink-primary)] placeholder:text-slate-400 focus:border-[var(--brand-primary)]"
           />
-        </div>
 
-        <div className="flex flex-col gap-2.5 sm:flex-row">
-          <button
-            type="submit"
-            disabled={submitting}
-            className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-6 py-3 text-base font-bold text-white hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
-          >
-            <Star className="h-5 w-5" aria-hidden="true" />
-            <span>{submitting ? bn.review.submitting : bn.review.submitButton}</span>
-          </button>
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={() => setSkipped(true)}
-            className="min-h-[48px] rounded-xl border border-[var(--border-subtle)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)]"
-          >
-            {bn.review.skipButton}
-          </button>
-        </div>
-      </form>
-    </section>
+          <div className="sb-step-actions">
+            <Button
+              type="submit"
+              variant="main"
+              busy={submitting}
+              busyText={bn.review.submitting}
+              icon={<Star size={21} aria-hidden="true" />}
+            >
+              {bn.review.submitButton}
+            </Button>
+            <Button
+              variant="quiet"
+              disabled={submitting}
+              onClick={() => setSkipped(true)}
+            >
+              {bn.review.skipButton}
+            </Button>
+          </div>
+        </form>
+      </Plate>
+    </div>
   );
 }
