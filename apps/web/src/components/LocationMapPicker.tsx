@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { AlertCircle } from "lucide-react";
 import { bn } from "../i18n/bn";
+import { Notice } from "./ui";
 
 const DEFAULT_CENTER: [number, number] = [90.4125, 23.8103]; // Dhaka
 const MAP_STYLE_URL =
@@ -98,7 +98,6 @@ export function LocationMapPicker({
     };
   }, []);
 
-  // Sync external lat/lng changes (e.g. from "Add my location" button or Remove Pin)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -132,19 +131,17 @@ export function LocationMapPicker({
   }, [lat, lng]);
 
   if (mapFailed) {
-    return (
-      <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-[var(--amber-tint)] p-3.5 text-sm text-[var(--amber-ink)]">
-        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-        <span>{bn.request.location.mapLoadFailed}</span>
-      </div>
-    );
+    return <Notice tone="warn">{bn.request.location.mapLoadFailed}</Notice>;
   }
 
   return (
-    <div
-      ref={containerRef}
-      aria-label={bn.request.location.mapTitle}
-      className="h-64 w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]"
-    />
+    <div className="sb-map-box">
+      <div
+        ref={containerRef}
+        aria-label={bn.request.location.mapTitle}
+        style={{ width: "100%", height: "100%" }}
+      />
+      <span className="sb-map-credit">© OpenStreetMap</span>
+    </div>
   );
 }

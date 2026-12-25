@@ -1,23 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import {
-  AlertCircle,
-  ArrowLeft,
-  Briefcase,
-  RefreshCw,
-  ShieldCheck,
-  Star,
-  UserCheck,
-  Wrench,
-} from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, UserCheck } from "lucide-react";
 import {
   formatBangladeshDate,
-  formatRating,
-  formatTaka,
   toBanglaDigits,
   type ElectricianProfileDto,
   type ProblemTypeDto,
 } from "@mistribhai/shared";
+import {
+  Badge,
+  Bill,
+  Button,
+  ElectricianSummary,
+  ErrorPlate,
+  LoadingPlate,
+  Plate,
+  StarRatingRow,
+  TextLink,
+} from "../components/ui";
 import {
   isStep1Complete,
   isStep2Complete,
@@ -31,7 +31,9 @@ export function ElectricianProfilePage() {
   const { draft, updateDraft } = useRequestDraft();
   const navigate = useNavigate();
 
-  const [electrician, setElectrician] = useState<ElectricianProfileDto | null>(null);
+  const [electrician, setElectrician] = useState<ElectricianProfileDto | null>(
+    null
+  );
   const [problemTypes, setProblemTypes] = useState<ProblemTypeDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -74,36 +76,24 @@ export function ElectricianProfilePage() {
 
   if (loading) {
     return (
-      <div className="mx-auto flex max-w-2xl items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-base text-[var(--ink-muted)]">
-        <RefreshCw className="h-5 w-5 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
-        <span>{bn.common.loading}</span>
+      <div className="sb-container-medium">
+        <LoadingPlate />
       </div>
     );
   }
 
   if (error || !electrician) {
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-red-200 bg-[var(--danger-tint)] p-6">
-        <p className="flex items-center gap-2 text-base font-medium text-[var(--danger)]">
-          <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <span>{error || bn.notFound.title}</span>
-        </p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => void loadProfile()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white"
-          >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            <span>{bn.common.retry}</span>
-          </button>
-          <Link
-            to="/"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-white px-4 py-2 text-sm font-semibold text-[var(--ink-primary)]"
-          >
-            {bn.notFound.backHome}
-          </Link>
-        </div>
+      <div className="sb-container-medium">
+        <ErrorPlate
+          message={error || bn.notFound.title}
+          onRetry={() => void loadProfile()}
+          action={
+            <Button variant="quiet" to="/">
+              {bn.notFound.backHome}
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -111,179 +101,98 @@ export function ElectricianProfilePage() {
   const skillNameMap = new Map(problemTypes.map((p) => [p.id, p.nameBn]));
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>{bn.common.back}</span>
-      </button>
-
-      {/* Profile Header */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-7">
-        <div className="flex items-start gap-4">
-          <img
-            src={electrician.photoUrl}
-            alt={electrician.name}
-            className="h-24 w-24 shrink-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--brand-tint)] object-cover"
-          />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
-                {electrician.name}
-              </h1>
-              {electrician.isVerified && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--brand-tint)] px-2.5 py-0.5 text-xs font-semibold text-[var(--brand-primary)]">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{bn.common.verified}</span>
-                </span>
-              )}
-              {electrician.isSample && (
-                <span className="inline-flex items-center rounded-full bg-[var(--amber-tint)] px-2.5 py-0.5 text-xs font-semibold text-[var(--amber-ink)]">
-                  {bn.common.sampleData}
-                </span>
-              )}
-            </div>
-
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-[var(--ink-muted)]">
-              <span className="inline-flex items-center gap-1 font-semibold text-[var(--ink-primary)]">
-                <Star
-                  className="h-4 w-4 fill-amber-400 text-amber-500"
-                  aria-hidden="true"
-                />
-                {electrician.ratingCount >= 3 && electrician.ratingAverage !== null ? (
-                  <>
-                    <span>{formatRating(electrician.ratingAverage)}</span>
-                    <span className="font-normal text-[var(--ink-muted)]">
-                      {bn.request.electrician.reviewsCount(
-                        toBanglaDigits(electrician.ratingCount)
-                      )}
-                    </span>
-                  </>
-                ) : (
-                  <span>{bn.common.newBadge}</span>
-                )}
-              </span>
-
-              <span className="inline-flex items-center gap-1">
-                <Briefcase className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {bn.request.electrician.experience(
-                    toBanglaDigits(electrician.yearsExperience)
-                  )}
-                </span>
-              </span>
-            </div>
-
-            <p className="mt-2 text-sm text-[var(--ink-muted)]">
-              {bn.common.visitFee}:{" "}
-              <span className="font-bold text-[var(--ink-primary)]">
-                {formatTaka(electrician.visitFeeTk)}
-              </span>{" "}
-              ({bn.messages.visitFeeNote})
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleRequestElectrician}
-          className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-6 py-3 text-base font-bold text-white hover:bg-[var(--brand-primary-hover)]"
+    <div className="sb-container-medium sb-stack-plates">
+      <div>
+        <TextLink
+          onClick={() => navigate(-1)}
+          icon={<ArrowLeft size={20} aria-hidden="true" />}
         >
-          <UserCheck className="h-5 w-5" aria-hidden="true" />
-          <span>{bn.request.profile.requestThis}</span>
-        </button>
-      </section>
+          {bn.common.back}
+        </TextLink>
+      </div>
 
-      {/* Skills */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
-        <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--ink-primary)]">
-          <Wrench className="h-5 w-5 text-[var(--brand-primary)]" aria-hidden="true" />
-          <span>{bn.request.profile.skillsTitle}</span>
-        </h2>
-        <div className="mt-3 flex flex-wrap gap-2">
+      {/* Electrician summary plate with main CTA */}
+      <Plate className="sb-stack">
+        <ElectricianSummary
+          name={electrician.name}
+          photoUrl={electrician.photoUrl}
+          isVerified={electrician.isVerified}
+          isSample={electrician.isSample}
+          ratingAverage={electrician.ratingAverage}
+          ratingCount={electrician.ratingCount}
+          yearsExperience={electrician.yearsExperience}
+          avatarSize="lg"
+          showMetaRow
+        />
+
+        <Bill
+          facts
+          rows={[
+            { label: bn.common.visitFee, amount: electrician.visitFeeTk },
+          ]}
+        />
+        <p className="sb-small sb-soft">{bn.messages.visitFeeNote}</p>
+
+        <Button
+          variant="main"
+          icon={<UserCheck size={23} aria-hidden="true" />}
+          onClick={handleRequestElectrician}
+        >
+          {bn.request.profile.requestThis}
+        </Button>
+      </Plate>
+
+      {/* Skills as plain badges */}
+      <Plate title={bn.request.profile.skillsTitle}>
+        <div className="sb-wrap">
           {electrician.skills.map((skillId) => (
-            <span
-              key={skillId}
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-sm font-medium text-[var(--ink-primary)]"
-            >
-              {skillNameMap.get(skillId) ?? skillId}
-            </span>
+            <Badge key={skillId}>{skillNameMap.get(skillId) ?? skillId}</Badge>
           ))}
         </div>
-      </section>
+      </Plate>
 
-      {/* Reviews */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
-        <h2 className="text-lg font-bold text-[var(--ink-primary)]">
-          {bn.request.profile.reviewsTitle} (
-          {toBanglaDigits(electrician.reviews.length)})
-        </h2>
-
+      {/* Reviews in one plate separated by lines */}
+      <Plate
+        title={`${bn.request.profile.reviewsTitle} (${toBanglaDigits(
+          electrician.reviews.length
+        )})`}
+      >
         {electrician.reviews.length === 0 ? (
-          <p className="mt-3 text-sm text-[var(--ink-muted)]">
-            {bn.request.profile.noReviews}
-          </p>
+          <p className="sb-soft">{bn.request.profile.noReviews}</p>
         ) : (
-          <div className="mt-4 divide-y divide-[var(--border-subtle)]">
+          <div className="sb-divider-list">
             {electrician.reviews.map((rev) => (
-              <article key={rev.id} className="py-4 first:pt-0 last:pb-0">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-[var(--ink-primary)]">
-                      {rev.reviewerName}
-                    </span>
+              <article key={rev.id} className="sb-stack" style={{ gap: 8 }}>
+                <div className="sb-between">
+                  <span className="sb-wrap" style={{ gap: 8 }}>
+                    <strong>{rev.reviewerName}</strong>
                     {rev.isSample && (
-                      <span className="rounded-full bg-[var(--amber-tint)] px-2 py-0.5 text-xs font-semibold text-[var(--amber-ink)]">
-                        {bn.common.sampleData}
-                      </span>
+                      <Badge tone="warn">{bn.common.sampleData}</Badge>
                     )}
-                  </div>
-                  <span className="text-xs text-[var(--ink-muted)]">
+                  </span>
+                  <span className="sb-small sb-soft">
                     {formatBangladeshDate(rev.createdAt)}
                   </span>
                 </div>
 
-                <div className="mt-1.5 flex items-center gap-1 text-amber-500">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`h-4 w-4 ${
-                        i < rev.stars ? "fill-amber-400 text-amber-500" : "text-slate-300"
-                      }`}
-                      aria-hidden="true"
-                    />
-                  ))}
-                  <span className="ml-1 text-xs font-semibold text-[var(--ink-primary)]">
-                    {toBanglaDigits(rev.stars)}/৫
-                  </span>
-                </div>
+                <StarRatingRow stars={rev.stars} />
 
                 {rev.tags.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
+                  <div className="sb-wrap">
                     {rev.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-md bg-[var(--brand-tint)] px-2.5 py-0.5 text-xs font-medium text-[var(--brand-primary)]"
-                      >
+                      <Badge key={tag} tone="good">
                         {bn.reviewTags[tag] ?? tag}
-                      </span>
+                      </Badge>
                     ))}
                   </div>
                 )}
 
-                {rev.comment && (
-                  <p className="mt-2 text-sm text-[var(--ink-primary)]">
-                    {rev.comment}
-                  </p>
-                )}
+                {rev.comment && <p>{rev.comment}</p>}
               </article>
             ))}
           </div>
         )}
-      </section>
+      </Plate>
     </div>
   );
 }

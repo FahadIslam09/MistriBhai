@@ -7,7 +7,7 @@ The customer website is built and works. This plan changes **how it looks**, on 
 - [x] R1. Foundation: font, colours, shared components
 - [x] R2. Page frame, home, help, not found
 - [x] R3. Account pages and profile
-- [ ] R4. Request pages and electrician profile
+- [x] R4. Request pages and electrician profile
 - [ ] R5. Job page in every state
 - [ ] R6. Job history and demo page
 - [ ] R7. Final consistency check
