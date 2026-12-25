@@ -11,6 +11,8 @@ import {
   quoteInputSchema,
   reviewInputSchema,
   toBanglaDigits,
+  type JobHistoryItemDto,
+  type JobOutcome,
   type JobState,
 } from "@mistribhai/shared";
 import { env } from "../config/env.js";
@@ -141,6 +143,142 @@ export function createJobsRouter(deps: {
     limit: 30,
     disabled: disableRateLimits,
   });
+
+  // GET /api/jobs — Customer's own job history (active first, then newest to oldest)
+  // Supports ?filter=all|completed|cancelled (cancelled includes expired)
+  router.get(
+    "/",
+    requireVerifiedUser,
+    requireRole("customer"),
+    async (req: Request, res: Response) => {
+      await expireOverdueJobs(pool, realtime);
+
+      const customer = req.user!;
+      const rawFilter =
+        typeof req.query.filter === "string" ? req.query.filter.trim() : "all";
+      const filter =
+        rawFilter === "completed" || rawFilter === "cancelled"
+          ? rawFilter
+          : "all";
+
+      const settings = await getAppSettings(pool);
+
+      let stateCondition = "";
+      if (filter === "completed") {
+        stateCondition = `AND j.state = 'completed'`;
+      } else if (filter === "cancelled") {
+        stateCondition = `AND j.state IN ('cancelled', 'expired')`;
+      }
+
+      const rowsRes = await pool.query<{
+        id: string;
+        job_number: number;
+        state: JobState;
+        outcome: JobOutcome | null;
+        is_active: boolean;
+        created_at: Date;
+        completed_at: Date | null;
+        problem_type_id: string;
+        problem_name_bn: string;
+        problem_icon: string;
+        has_hazard: boolean;
+        description: string;
+        area: string;
+        address: string;
+        landmark: string;
+        lat: number | null;
+        lng: number | null;
+        electrician_id: string | null;
+        electrician_name: string | null;
+        final_amount_tk: number | null;
+        approved_total_tk: number;
+        visit_fee_tk: number;
+        has_review: boolean;
+        within_review_period: boolean;
+      }>(
+        `SELECT
+           j.id,
+           j.job_number,
+           j.state,
+           j.outcome,
+           (j.state IN ('searching', 'accepted', 'arrived', 'in_progress', 'awaiting_payment')) AS is_active,
+           j.created_at,
+           j.completed_at,
+           pt.id AS problem_type_id,
+           pt.name_bn AS problem_name_bn,
+           pt.icon AS problem_icon,
+           j.has_hazard,
+           j.description,
+           j.area,
+           j.address,
+           j.landmark,
+           j.lat,
+           j.lng,
+           COALESCE(j.electrician_id, first_offer.electrician_id) AS electrician_id,
+           COALESCE(eu."name", offer_u."name") AS electrician_name,
+           j.final_amount_tk,
+           COALESCE(q.approved_total, 0)::int AS approved_total_tk,
+           j.visit_fee_tk,
+           (r.id IS NOT NULL) AS has_review,
+           (j.completed_at IS NOT NULL AND NOW() <= j.completed_at + ($2::text || ' days')::interval) AS within_review_period
+         FROM jobs j
+         JOIN problem_types pt ON pt.id = j.problem_type_id
+         LEFT JOIN "user" eu ON eu."id" = j.electrician_id
+         LEFT JOIN LATERAL (
+           SELECT jo.electrician_id
+           FROM job_offers jo
+           WHERE jo.job_id = j.id
+           ORDER BY jo.sent_at ASC
+           LIMIT 1
+         ) first_offer ON TRUE
+         LEFT JOIN "user" offer_u ON offer_u."id" = first_offer.electrician_id
+         LEFT JOIN LATERAL (
+           SELECT SUM(jq.labour_tk + jq.materials_tk) AS approved_total
+           FROM job_quotes jq
+           WHERE jq.job_id = j.id AND jq.status = 'approved'
+         ) q ON TRUE
+         LEFT JOIN reviews r ON r.job_id = j.id
+         WHERE j.customer_id = $1
+           ${stateCondition}
+         ORDER BY
+           CASE WHEN j.state IN ('searching', 'accepted', 'arrived', 'in_progress', 'awaiting_payment') THEN 0 ELSE 1 END ASC,
+           j.created_at DESC`,
+        [customer.id, String(settings.reviewPeriodDays)]
+      );
+
+      const jobs: JobHistoryItemDto[] = rowsRes.rows.map((row) => ({
+        id: row.id,
+        jobNumber: row.job_number,
+        state: row.state,
+        outcome: row.outcome,
+        isActive: row.is_active,
+        createdAt: row.created_at.toISOString(),
+        completedAt: row.completed_at ? row.completed_at.toISOString() : null,
+        problemTypeId: row.problem_type_id,
+        problemNameBn: row.problem_name_bn,
+        problemIcon: row.problem_icon,
+        hasHazard: row.has_hazard,
+        description: row.description,
+        area: row.area,
+        address: row.address,
+        landmark: row.landmark,
+        lat: row.lat,
+        lng: row.lng,
+        electricianId: row.electrician_id,
+        electricianName: row.electrician_name,
+        finalAmountTk: row.final_amount_tk,
+        approvedTotalTk: row.approved_total_tk,
+        visitFeeTk: row.visit_fee_tk,
+        hasReview: row.has_review,
+        canReview:
+          row.state === "completed" &&
+          !row.has_review &&
+          row.within_review_period,
+      }));
+
+      res.json({ jobs });
+    }
+  );
 
   // POST /api/jobs — Customer submits a new service request
   router.post(

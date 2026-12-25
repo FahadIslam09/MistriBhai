@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircle,
   AlertTriangle,
@@ -24,6 +24,7 @@ import {
   type JobState,
 } from "@mistribhai/shared";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { JobEventsTimeline } from "../components/JobEventsTimeline";
 import { JobTimeline } from "../components/JobTimeline";
 import { PaymentSection } from "../components/PaymentSection";
 import { ReceiptSection } from "../components/ReceiptSection";
@@ -45,6 +46,7 @@ function formatCountdownBn(msRemaining: number): string {
 
 export function JobDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const location = useLocation();
   const navigate = useNavigate();
   const { prefillDraft } = useRequestDraft();
 
@@ -87,6 +89,14 @@ export function JobDetailPage() {
   useEffect(() => {
     void fetchJob();
   }, [fetchJob]);
+
+  // Scroll to #review-section when opened via "Rate now"
+  useEffect(() => {
+    if (!loading && job && location.hash === "#review-section") {
+      const el = document.getElementById("review-section");
+      el?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [loading, job, location.hash]);
 
   // Play short chime when state transitions into `accepted`
   useEffect(() => {
@@ -730,6 +740,9 @@ export function JobDetailPage() {
           </div>
         )}
       </section>
+
+      {/* Detailed chronological timeline */}
+      <JobEventsTimeline events={job.events} />
 
       {/* Confirmation dialogs */}
       <ConfirmDialog

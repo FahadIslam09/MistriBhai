@@ -8,6 +8,7 @@ import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { HelpPage } from "./pages/HelpPage";
 import { HomePage } from "./pages/HomePage";
 import { JobDetailPage } from "./pages/JobDetailPage";
+import { JobHistoryPage } from "./pages/JobHistoryPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProfilePage } from "./pages/ProfilePage";
@@ -37,6 +38,14 @@ export function App() {
               <Route
                 path="/electricians/:id"
                 element={<ElectricianProfilePage />}
+              />
+              <Route
+                path="/jobs"
+                element={
+                  <RequireAuth>
+                    <JobHistoryPage />
+                  </RequireAuth>
+                }
               />
               <Route
                 path="/jobs/:id"

@@ -392,7 +392,7 @@ When the job is accepted, email the customer a link to this page. If the email f
 
 ## Step 7: Job history
 
-- [ ] Done
+- [x] Done
 
 **Build**
 - The active job first, then past jobs from newest to oldest, with date, problem, electrician, amount and status.

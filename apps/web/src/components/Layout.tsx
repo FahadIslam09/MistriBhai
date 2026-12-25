@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
+  ClipboardList,
   HelpCircle,
   Home,
   LogIn,
@@ -75,6 +76,12 @@ export function Layout({ children }: LayoutProps) {
 
             {user ? (
               <>
+                {user.role === "customer" && (
+                  <NavLink to="/jobs" className={navLinkClass}>
+                    <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                    <span>{bn.nav.myJobs}</span>
+                  </NavLink>
+                )}
                 <NavLink to="/profile" className={navLinkClass}>
                   <User className="h-4 w-4" aria-hidden="true" />
                   <span>{bn.nav.profile}</span>
@@ -156,6 +163,16 @@ export function Layout({ children }: LayoutProps) {
 
               {user ? (
                 <>
+                  {user.role === "customer" && (
+                    <NavLink
+                      to="/jobs"
+                      className={navLinkClass}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                      <span>{bn.nav.myJobs}</span>
+                    </NavLink>
+                  )}
                   <NavLink
                     to="/profile"
                     className={navLinkClass}

@@ -165,3 +165,30 @@ export interface JobDetailDto {
   canReview: boolean;
   events: JobEventDto[];
 }
+
+export interface JobHistoryItemDto {
+  id: string;
+  jobNumber: number;
+  state: JobState;
+  outcome: JobOutcome | null;
+  isActive: boolean;
+  createdAt: string;
+  completedAt: string | null;
+  problemTypeId: string;
+  problemNameBn: string;
+  problemIcon: string;
+  hasHazard: boolean;
+  description: string;
+  area: string;
+  address: string;
+  landmark: string;
+  lat: number | null;
+  lng: number | null;
+  electricianId: string | null;
+  electricianName: string | null;
+  finalAmountTk: number | null;
+  approvedTotalTk: number;
+  visitFeeTk: number;
+  hasReview: boolean;
+  canReview: boolean;
+}
