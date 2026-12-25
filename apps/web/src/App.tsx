@@ -2,10 +2,12 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { AuthProvider, RequireAuth } from "./context/AuthContext";
 import { RequestDraftProvider } from "./context/RequestDraftContext";
+import { DemoElectricianPage } from "./pages/DemoElectricianPage";
 import { ElectricianProfilePage } from "./pages/ElectricianProfilePage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { HelpPage } from "./pages/HelpPage";
 import { HomePage } from "./pages/HomePage";
+import { JobDetailPage } from "./pages/JobDetailPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProfilePage } from "./pages/ProfilePage";
@@ -36,6 +38,15 @@ export function App() {
                 path="/electricians/:id"
                 element={<ElectricianProfilePage />}
               />
+              <Route
+                path="/jobs/:id"
+                element={
+                  <RequireAuth>
+                    <JobDetailPage />
+                  </RequireAuth>
+                }
+              />
+              <Route path="/demo" element={<DemoElectricianPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/verify-email" element={<VerifyEmailPage />} />
               <Route path="/login" element={<LoginPage />} />

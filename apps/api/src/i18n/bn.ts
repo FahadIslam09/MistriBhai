@@ -29,6 +29,21 @@ export const apiTextBn = {
     demoPhoneVerified: "আপনার ফোন নম্বর যাচাই হয়েছে (ডেমো)।",
     profileUpdated: "প্রোফাইল তথ্য সংরক্ষণ করা হয়েছে।",
   },
+  jobs: {
+    activeJobExists:
+      "আপনার ইতিমধ্যেই একটি চলমান কাজ রয়েছে। সেটি শেষ বা বাতিল না হওয়া পর্যন্ত নতুন অনুরোধ পাঠানো যাবে না।",
+    electricianBusy: "আপনার ইতিমধ্যেই একটি চলমান কাজ রয়েছে।",
+    offerNotAvailable: "এই অনুরোধটি আর উপলব্ধ নেই বা মেয়াদ শেষ হয়ে গেছে।",
+    invalidTransition: "বর্তমান অবস্থায় এই কাজটি করা সম্ভব নয়।",
+    pendingQuoteExists: "আগে পাঠানো দামের উত্তরের অপেক্ষায় আছে।",
+    pendingQuoteBlocksFinish: "একটি দাম অনুমোদনের অপেক্ষায় থাকায় কাজ শেষ করা যাবে না।",
+    quoteNotPending: "এই দামটি আর অপেক্ষমাণ অবস্থায় নেই।",
+    codeLocked:
+      "৫ বার ভুল কোড দেওয়া হয়েছে। গ্রাহককে 'নতুন কোড' তৈরি করতে বলুন।",
+    codeWrong: (remainingBn: string) =>
+      `কোডটি সঠিক নয়। আরও ${remainingBn} বার চেষ্টা করতে পারবেন।`,
+    notSampleElectrician: "ডেমো পেজ শুধুমাত্র নমুনা ইলেকট্রিশিয়ানের জন্য।",
+  },
   emails: {
     verifySubject: "মিস্ত্রিভাই — আপনার ইমেইল যাচাই কোড",
     verifyBody: (name: string, code: string) =>

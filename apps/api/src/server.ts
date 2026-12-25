@@ -6,6 +6,7 @@ import { env } from "./config/env.js";
 import { runMigrations } from "./db/migrate.js";
 import { createPool } from "./db/pool.js";
 import { createAuth } from "./lib/auth.js";
+import { expireOverdueJobs } from "./lib/deadline-sweeper.js";
 import { logger } from "./lib/logger.js";
 import { createSocketRealtimeHub } from "./lib/realtime.js";
 
@@ -75,12 +76,23 @@ async function main() {
   const app = createApp({ pool, realtime });
   httpServer.on("request", app);
 
+  // Sweep overdue searching deadlines on startup and every 5 seconds (A4.4)
+  await expireOverdueJobs(pool, realtime);
+  const sweepTimer = setInterval(() => {
+    expireOverdueJobs(pool, realtime).catch((err) => {
+      logger.error("Deadline sweep failed", {
+        message: err instanceof Error ? err.message : String(err),
+      });
+    });
+  }, 5000);
+
   httpServer.listen(env.PORT, () => {
     logger.info(`MistriBhai API listening on http://127.0.0.1:${env.PORT}`);
   });
 
   const shutdown = async () => {
     logger.info("Shutting down MistriBhai API...");
+    clearInterval(sweepTimer);
     io.close();
     httpServer.close();
     await pool.end();

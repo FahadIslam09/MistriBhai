@@ -77,7 +77,8 @@ Running `pnpm db:seed` multiple times is safe and will not create duplicate reco
 pnpm dev
 ```
 
-- Website: `http://localhost:5173`
+- Customer website: `http://localhost:5173`
+- Demo electrician page: `http://localhost:5173/demo` (**open in a separate browser or a private/incognito window**, because both sessions share cookies in the same browser profile)
 - API health check: `http://localhost:4000/api/health`
 
 ### 6. Run tests and typecheck

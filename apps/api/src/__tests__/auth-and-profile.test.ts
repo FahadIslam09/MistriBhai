@@ -29,7 +29,8 @@ describe("Step 2: Accounts, email OTP, password reset, and demo phone verificati
 
   beforeEach(async () => {
     sentEmails = [];
-    // Remove non-sample test users before each test
+    // Remove non-sample test data before each test
+    await pool.query(`DELETE FROM jobs`);
     await pool.query(
       `DELETE FROM "user" WHERE "id" <> 'sample-electrician-rahim-uddin'`
     );

@@ -14,6 +14,7 @@ import { DEFAULT_UPLOADS_DIR } from "./lib/upload.js";
 import { attachSession } from "./middleware/auth.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { createCatalogRouter } from "./routes/catalog.js";
+import { createElectricianWorkspaceRouter } from "./routes/electrician-workspace.js";
 import { createElectriciansRouter } from "./routes/electricians.js";
 import { createJobsRouter } from "./routes/jobs.js";
 import { createProfileRouter } from "./routes/profile.js";
@@ -85,10 +86,14 @@ export function createApp({
     createProfileRouter({ pool, auth, disableRateLimits })
   );
 
-  // Jobs routes
+  // Jobs & Electrician workspace routes
   app.use(
     "/api/jobs",
-    createJobsRouter({ pool, realtime, uploadsDir, disableRateLimits })
+    createJobsRouter({ pool, realtime, emailSender, uploadsDir, disableRateLimits })
+  );
+  app.use(
+    "/api/electrician",
+    createElectricianWorkspaceRouter({ pool, realtime })
   );
 
   // 404 handler for unknown API routes

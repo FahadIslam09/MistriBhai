@@ -328,7 +328,7 @@ The database itself must prevent:
 
 ## Step 5: Job page and demo electrician page
 
-- [ ] Done
+- [x] Done
 
 **Job page (`/jobs/:id`)**
 
