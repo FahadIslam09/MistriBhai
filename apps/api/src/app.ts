@@ -9,20 +9,28 @@ import { apiTextBn } from "./i18n/bn.js";
 import { createAuth } from "./lib/auth.js";
 import { createEmailSender, type EmailSender } from "./lib/email.js";
 import { logger } from "./lib/logger.js";
+import { noopRealtimeHub, type RealtimeHub } from "./lib/realtime.js";
+import { DEFAULT_UPLOADS_DIR } from "./lib/upload.js";
 import { attachSession } from "./middleware/auth.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { createCatalogRouter } from "./routes/catalog.js";
+import { createElectriciansRouter } from "./routes/electricians.js";
+import { createJobsRouter } from "./routes/jobs.js";
 import { createProfileRouter } from "./routes/profile.js";
 
 export interface AppDependencies {
   pool: Pool;
   emailSender?: EmailSender;
+  realtime?: RealtimeHub;
+  uploadsDir?: string;
   disableRateLimits?: boolean;
 }
 
 export function createApp({
   pool,
   emailSender = createEmailSender(),
+  realtime = noopRealtimeHub,
+  uploadsDir = DEFAULT_UPLOADS_DIR,
   disableRateLimits = env.NODE_ENV === "test",
 }: AppDependencies): Express {
   const app = express();
@@ -60,8 +68,12 @@ export function createApp({
     res.status(dbOk ? 200 : 503).json(body);
   });
 
-  // Public catalog & active-job summary
+  // Public catalog, active-job summary & electricians
   app.use("/api", createCatalogRouter({ pool, disableRateLimits }));
+  app.use(
+    "/api/electricians",
+    createElectriciansRouter({ pool, disableRateLimits })
+  );
 
   // Auth & Profile routes
   app.use(
@@ -71,6 +83,12 @@ export function createApp({
   app.use(
     "/api/profile",
     createProfileRouter({ pool, auth, disableRateLimits })
+  );
+
+  // Jobs routes
+  app.use(
+    "/api/jobs",
+    createJobsRouter({ pool, realtime, uploadsDir, disableRateLimits })
   );
 
   // 404 handler for unknown API routes

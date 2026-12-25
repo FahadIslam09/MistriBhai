@@ -287,7 +287,7 @@ The database itself must prevent:
 
 ## Step 4: Request pages
 
-- [ ] Done
+- [x] Done
 
 **General behaviour**
 - Four steps with a progress bar: Problem, Location, Electrician, Confirm.
