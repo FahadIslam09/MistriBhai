@@ -1,6 +1,17 @@
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Home, LogIn, LogOut, Menu, User, UserPlus, X, Zap } from "lucide-react";
+import {
+  HelpCircle,
+  Home,
+  LogIn,
+  LogOut,
+  Menu,
+  Search,
+  User,
+  UserPlus,
+  X,
+  Zap,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { bn } from "../i18n/bn";
 
@@ -52,6 +63,14 @@ export function Layout({ children }: LayoutProps) {
             <NavLink to="/" end className={navLinkClass}>
               <Home className="h-4 w-4" aria-hidden="true" />
               <span>{bn.nav.home}</span>
+            </NavLink>
+            <NavLink to="/request/problem" className={navLinkClass}>
+              <Search className="h-4 w-4" aria-hidden="true" />
+              <span>{bn.nav.findElectrician}</span>
+            </NavLink>
+            <NavLink to="/help" className={navLinkClass}>
+              <HelpCircle className="h-4 w-4" aria-hidden="true" />
+              <span>{bn.nav.help}</span>
             </NavLink>
 
             {user ? (
@@ -118,6 +137,22 @@ export function Layout({ children }: LayoutProps) {
                 <Home className="h-4 w-4" aria-hidden="true" />
                 <span>{bn.nav.home}</span>
               </NavLink>
+              <NavLink
+                to="/request/problem"
+                className={navLinkClass}
+                onClick={() => setMenuOpen(false)}
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+                <span>{bn.nav.findElectrician}</span>
+              </NavLink>
+              <NavLink
+                to="/help"
+                className={navLinkClass}
+                onClick={() => setMenuOpen(false)}
+              >
+                <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                <span>{bn.nav.help}</span>
+              </NavLink>
 
               {user ? (
                 <>
@@ -168,9 +203,14 @@ export function Layout({ children }: LayoutProps) {
       </main>
 
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 py-5 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-5 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
           <p className="font-medium text-[var(--ink-primary)]">{bn.brand.name}</p>
-          <p>{bn.footer.note}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/help" className="hover:text-[var(--brand-primary)] hover:underline">
+              {bn.nav.help}
+            </Link>
+            <p>{bn.footer.note}</p>
+          </div>
         </div>
       </footer>
     </div>

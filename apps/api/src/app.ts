@@ -11,6 +11,7 @@ import { createEmailSender, type EmailSender } from "./lib/email.js";
 import { logger } from "./lib/logger.js";
 import { attachSession } from "./middleware/auth.js";
 import { createAuthRouter } from "./routes/auth.js";
+import { createCatalogRouter } from "./routes/catalog.js";
 import { createProfileRouter } from "./routes/profile.js";
 
 export interface AppDependencies {
@@ -58,6 +59,9 @@ export function createApp({
     };
     res.status(dbOk ? 200 : 503).json(body);
   });
+
+  // Public catalog & active-job summary
+  app.use("/api", createCatalogRouter({ pool, disableRateLimits }));
 
   // Auth & Profile routes
   app.use(

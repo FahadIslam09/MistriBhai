@@ -270,7 +270,7 @@ The database itself must prevent:
 
 ## Step 3: Home and help
 
-- [ ] Done
+- [x] Done
 
 **Home**
 - A clear headline, the main button "ইলেকট্রিশিয়ান খুঁজুন" and the six problem icons. Tapping an icon opens the problem page with it selected.
