@@ -151,9 +151,6 @@ export function HomePage() {
                       to={`/request/problem?problem=${encodeURIComponent(pt.id)}`}
                       icon={<ProblemIcon icon={pt.icon} className="h-7 w-7" />}
                       name={pt.nameBn}
-                      minPriceTk={pt.minPriceTk}
-                      maxPriceTk={pt.maxPriceTk}
-                      note={bn.common.decidedAfterInspection}
                     />
                   ))}
                 </div>
