@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft, Search, UserCheck } from "lucide-react";
-import type { ElectricianSummaryDto, ProblemTypeDto } from "@mistribhai/shared";
+import type { ElectricianSummaryDto } from "@mistribhai/shared";
 import { RequestProgress } from "../components/RequestProgress";
 import {
   Bill,
@@ -11,7 +11,6 @@ import {
   ErrorPlate,
   LoadingPlate,
   Plate,
-  Price,
 } from "../components/ui";
 import {
   getRedirectIfEarlierStepUnfinished,
@@ -25,7 +24,6 @@ export function RequestElectricianPage() {
   const navigate = useNavigate();
 
   const [electricians, setElectricians] = useState<ElectricianSummaryDto[]>([]);
-  const [problemType, setProblemType] = useState<ProblemTypeDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -36,16 +34,10 @@ export function RequestElectricianPage() {
     setLoading(true);
     setError("");
     try {
-      const [elecRes, catalogRes] = await Promise.all([
-        apiFetch<{ electricians: ElectricianSummaryDto[] }>(
-          `/api/electricians?problemTypeId=${encodeURIComponent(draft.problemTypeId)}`
-        ),
-        apiFetch<{ problemTypes: ProblemTypeDto[] }>("/api/catalog"),
-      ]);
-      setElectricians(elecRes.electricians);
-      setProblemType(
-        catalogRes.problemTypes.find((p) => p.id === draft.problemTypeId) ?? null
+      const elecRes = await apiFetch<{ electricians: ElectricianSummaryDto[] }>(
+        `/api/electricians?problemTypeId=${encodeURIComponent(draft.problemTypeId)}`
       );
+      setElectricians(elecRes.electricians);
     } catch (err) {
       setError(err instanceof Error ? err.message : bn.common.networkError);
     } finally {
@@ -67,11 +59,6 @@ export function RequestElectricianPage() {
     updateDraft({ electricianId });
     navigate("/request/confirm");
   }
-
-  const hasRange =
-    problemType !== null &&
-    problemType.minPriceTk !== null &&
-    problemType.maxPriceTk !== null;
 
   return (
     <div className="sb-container-medium sb-stack-plates">
@@ -115,22 +102,9 @@ export function RequestElectricianPage() {
                 facts
                 rows={[
                   { label: bn.common.visitFee, amount: elec.visitFeeTk },
-                  {
-                    label: bn.request.electrician.usualPriceLabel,
-                    value:
-                      hasRange && problemType ? (
-                        <Price
-                          min={problemType.minPriceTk!}
-                          max={problemType.maxPriceTk!}
-                        />
-                      ) : (
-                        <span className="sb-soft">
-                          {bn.common.decidedAfterInspection}
-                        </span>
-                      ),
-                  },
                 ]}
               />
+              <p className="sb-small sb-soft">{bn.messages.visitFeeNote}</p>
 
               <Button
                 variant="main"

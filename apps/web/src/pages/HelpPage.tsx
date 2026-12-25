@@ -1,27 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Search, ShieldAlert } from "lucide-react";
-import { formatTaka, type ProblemTypeDto } from "@mistribhai/shared";
-import { ProblemIcon } from "../components/ProblemIcon";
+import { formatTaka } from "@mistribhai/shared";
 import {
   Button,
   ErrorPlate,
   LoadingPlate,
   Notice,
   Plate,
-  Price,
 } from "../components/ui";
 import { bn } from "../i18n/bn";
 import { apiFetch } from "../lib/api";
 
 interface CatalogResponse {
-  problemTypes: ProblemTypeDto[];
   settings: {
     visitFeeTk: number;
   };
 }
 
 export function HelpPage() {
-  const [problemTypes, setProblemTypes] = useState<ProblemTypeDto[]>([]);
   const [visitFeeTk, setVisitFeeTk] = useState<number>(150);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -31,7 +27,6 @@ export function HelpPage() {
     setError("");
     try {
       const data = await apiFetch<CatalogResponse>("/api/catalog");
-      setProblemTypes(data.problemTypes);
       setVisitFeeTk(data.settings.visitFeeTk);
     } catch (err) {
       setError(err instanceof Error ? err.message : bn.common.networkError);
@@ -60,7 +55,11 @@ export function HelpPage() {
       </Notice>
 
       {/* Electrical safety tips plate */}
-      <Plate title={bn.help.safetyTitle} titleId="safety-heading" aria-labelledby="safety-heading">
+      <Plate
+        title={bn.help.safetyTitle}
+        titleId="safety-heading"
+        aria-labelledby="safety-heading"
+      >
         <ul className="sb-bullet-list">
           {bn.help.safetyTips.map((tip) => (
             <li key={tip}>{tip}</li>
@@ -87,36 +86,14 @@ export function HelpPage() {
       </Plate>
 
       {/* Pricing & visit fee plate */}
-      <Plate title={bn.help.pricingTitle} className="sb-stack">
-        <p>{bn.help.visitFeeExplain(formatTaka(visitFeeTk))}</p>
-        <p className="sb-soft">{bn.help.visitOnlyExplain}</p>
-      </Plate>
-
-      {/* Price range table — own plate (never plate inside a plate) */}
       {loading ? (
         <LoadingPlate />
       ) : error ? (
         <ErrorPlate message={error} onRetry={() => void loadCatalog()} />
       ) : (
-        <Plate title={bn.help.priceRangeTitle} className="sb-stack">
-          <p className="sb-small sb-soft">{bn.help.priceRangeNote}</p>
-          <div className="sb-divider-list">
-            {problemTypes.map((pt) => (
-              <div key={pt.id} className="sb-between">
-                <span className="sb-wrap" style={{ gap: 10 }}>
-                  <span style={{ color: "var(--green)", display: "flex" }}>
-                    <ProblemIcon icon={pt.icon} className="h-5 w-5" />
-                  </span>
-                  <strong>{pt.nameBn}</strong>
-                </span>
-                {pt.minPriceTk !== null && pt.maxPriceTk !== null ? (
-                  <Price min={pt.minPriceTk} max={pt.maxPriceTk} />
-                ) : (
-                  <span className="sb-soft">{bn.common.decidedAfterInspection}</span>
-                )}
-              </div>
-            ))}
-          </div>
+        <Plate title={bn.help.pricingTitle} className="sb-stack">
+          <p>{bn.help.visitFeeExplain(formatTaka(visitFeeTk))}</p>
+          <p className="sb-soft">{bn.help.visitOnlyExplain}</p>
         </Plate>
       )}
 

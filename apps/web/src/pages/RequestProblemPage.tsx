@@ -150,9 +150,6 @@ export function RequestProblemPage() {
                       key={pt.id}
                       icon={<ProblemIcon icon={pt.icon} className="h-7 w-7" />}
                       name={pt.nameBn}
-                      minPriceTk={pt.minPriceTk}
-                      maxPriceTk={pt.maxPriceTk}
-                      note={bn.common.decidedAfterInspection}
                       on={draft.problemTypeId === pt.id}
                       onClick={() => {
                         updateDraft({ problemTypeId: pt.id });
