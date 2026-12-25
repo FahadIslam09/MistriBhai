@@ -9,7 +9,7 @@ The customer website is built and works. This plan changes **how it looks**, on 
 - [x] R3. Account pages and profile
 - [x] R4. Request pages and electrician profile
 - [x] R5. Job page in every state
-- [ ] R6. Job history and demo page
+- [x] R6. Job history and demo page
 - [ ] R7. Final consistency check
 
 ---

@@ -1,22 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import {
-  AlertCircle,
-  ArrowRight,
-  ClipboardList,
-  RefreshCw,
-  RotateCcw,
-  Search,
-  Star,
-} from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ClipboardList, Search, Star } from "lucide-react";
 import {
   formatBangladeshDateTime,
-  formatTaka,
   toBanglaDigits,
   type JobHistoryItemDto,
 } from "@mistribhai/shared";
-import { JobStateBadge } from "../components/JobTimeline";
 import { ProblemIcon } from "../components/ProblemIcon";
+import {
+  Button,
+  EmptyPlate,
+  ErrorPlate,
+  JobStatusBadge,
+  LoadingPlate,
+  Plate,
+  Price,
+  SmallSwitch,
+} from "../components/ui";
 import { useRequestDraft } from "../context/RequestDraftContext";
 import { bn } from "../i18n/bn";
 import { apiFetch } from "../lib/api";
@@ -69,204 +69,150 @@ export function JobHistoryPage() {
   const activeJobs = jobs.filter((j) => j.isActive);
   const pastJobs = jobs.filter((j) => !j.isActive);
 
-  function renderJobCard(item: JobHistoryItemDto) {
-    const displayAmount =
+  function renderJobPlate(item: JobHistoryItemDto) {
+    const displayAmountTk =
       item.finalAmountTk !== null
-        ? formatTaka(item.finalAmountTk)
+        ? item.finalAmountTk
         : item.approvedTotalTk > 0
-          ? formatTaka(item.approvedTotalTk)
+          ? item.approvedTotalTk
           : null;
 
     return (
-      <article
+      <Plate
         key={item.id}
-        className={`rounded-2xl border bg-[var(--bg-surface)] p-5 ${
-          item.isActive
-            ? "border-2 border-[var(--brand-primary)]"
-            : "border-[var(--border-subtle)]"
-        }`}
+        as="article"
+        current={item.isActive}
+        className="sb-stack"
       >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-tint)] text-[var(--brand-primary)]">
-              <ProblemIcon icon={item.problemIcon} className="h-5 w-5" />
-            </span>
-            <div>
-              <Link
-                to={`/jobs/${item.id}`}
-                className="text-lg font-bold text-[var(--ink-primary)] hover:text-[var(--brand-primary)] hover:underline"
-              >
-                {item.problemNameBn}
-              </Link>
-              <p className="text-xs text-[var(--ink-muted)] sm:text-sm">
-                #{toBanglaDigits(item.jobNumber)} •{" "}
+        <div className="sb-person">
+          <span style={{ color: "var(--green)", flex: "none" }}>
+            <ProblemIcon icon={item.problemIcon} className="h-8 w-8" />
+          </span>
+          <div>
+            <p className="sb-name">{item.problemNameBn}</p>
+            <p className="sb-small sb-soft">
+              <span className="sb-nowrap">
+                {bn.job.jobNumberLabel(toBanglaDigits(item.jobNumber))},
+              </span>{" "}
+              <span className="sb-nowrap">
                 {formatBangladeshDateTime(item.createdAt)}
-              </p>
-            </div>
-          </div>
-
-          <JobStateBadge state={item.state} />
-        </div>
-
-        <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-[var(--bg-canvas)] p-3.5 text-sm">
-          <div>
-            <p className="text-xs text-[var(--ink-muted)]">
-              {bn.history.electricianLabel}
-            </p>
-            <p className="font-semibold text-[var(--ink-primary)]">
-              {item.electricianName ?? bn.history.notAssigned}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-[var(--ink-muted)]">
-              {bn.history.amountLabel}
-            </p>
-            <p className="font-bold text-[var(--ink-primary)]">
-              {displayAmount ?? "—"}
+              </span>
             </p>
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2.5">
-          <Link
-            to={`/jobs/${item.id}`}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-4 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+        <div>
+          <JobStatusBadge state={item.state} />
+        </div>
+
+        <div className="sb-between">
+          <span>{item.electricianName ?? bn.history.notAssigned}</span>
+          {displayAmountTk !== null ? (
+            <Price amount={displayAmountTk} variant="bill" />
+          ) : (
+            <span className="sb-soft">—</span>
+          )}
+        </div>
+
+        {item.canReview && (
+          <Button
+            variant="main"
+            to={`/jobs/${item.id}#review-section`}
+            icon={<Star size={22} aria-hidden="true" />}
           >
-            <span>{bn.history.viewDetails}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+            {bn.history.rateNow}
+          </Button>
+        )}
 
-          {item.canReview && (
-            <Link
-              to={`/jobs/${item.id}#review-section`}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-400"
-            >
-              <Star className="h-4 w-4" aria-hidden="true" />
-              <span>{bn.history.rateNow}</span>
-            </Link>
-          )}
-
+        <div className="sb-pair-long">
+          <Button variant="quiet" to={`/jobs/${item.id}`}>
+            {bn.history.viewDetails}
+          </Button>
           {!item.isActive && (
-            <button
-              type="button"
-              onClick={() => handleBookAgain(item)}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-white hover:bg-[var(--brand-primary-hover)]"
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>{bn.history.bookAgain}</span>
-            </button>
+            <Button variant="quiet" onClick={() => handleBookAgain(item)}>
+              {bn.history.bookAgain}
+            </Button>
           )}
         </div>
-      </article>
+      </Plate>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
-            {bn.history.title}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            {bn.history.subtitle}
-          </p>
-        </div>
-      </div>
+    <div className="sb-container-medium sb-stack-plates">
+      <header className="sb-stack" style={{ gap: 6 }}>
+        <h1 className="sb-t-page">{bn.history.title}</h1>
+        <p className="sb-soft">{bn.history.subtitle}</p>
+      </header>
 
-      {/* Filters: All, Completed, Cancelled (includes Expired) */}
-      <div role="tablist" aria-label={bn.history.filterLabel} className="flex flex-wrap gap-2">
+      {/* Three small switches as the filter */}
+      <div
+        role="tablist"
+        aria-label={bn.history.filterLabel}
+        className="sb-wrap"
+      >
         {(
           [
             { key: "all", label: bn.history.filterAll },
             { key: "completed", label: bn.history.filterCompleted },
             { key: "cancelled", label: bn.history.filterCancelled },
           ] as const
-        ).map((tab) => {
-          const active = filter === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setFilter(tab.key)}
-              className={`min-h-[42px] rounded-full border-2 px-4 py-1.5 text-sm font-bold transition-colors ${
-                active
-                  ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
-                  : "border-[var(--border-subtle)] bg-white text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+        ).map((tab) => (
+          <SmallSwitch
+            key={tab.key}
+            roleType="tab"
+            on={filter === tab.key}
+            onClick={() => setFilter(tab.key)}
+          >
+            {tab.label}
+          </SmallSwitch>
+        ))}
       </div>
 
-      {loading && (
-        <div className="flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-base text-[var(--ink-muted)]">
-          <RefreshCw className="h-5 w-5 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
-          <span>{bn.common.loading}</span>
-        </div>
-      )}
+      {loading && <LoadingPlate />}
 
       {!loading && error && (
-        <div role="alert" className="rounded-2xl border border-red-200 bg-[var(--danger-tint)] p-5">
-          <p className="flex items-center gap-2 text-sm font-medium text-[var(--danger)]">
-            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
-          </p>
-          <button
-            type="button"
-            onClick={() => void loadJobs()}
-            className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white"
-          >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            <span>{bn.common.retry}</span>
-          </button>
-        </div>
+        <ErrorPlate message={error} onRetry={() => void loadJobs()} />
       )}
 
       {!loading && !error && jobs.length === 0 && (
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand-tint)] text-[var(--brand-primary)]">
-            <ClipboardList className="h-7 w-7" aria-hidden="true" />
-          </div>
-          <h2 className="mt-4 text-lg font-bold text-[var(--ink-primary)]">
-            {filter === "all"
+        <EmptyPlate
+          icon={<ClipboardList size={40} aria-hidden="true" />}
+          title={
+            filter === "all"
               ? bn.history.emptyTitle
-              : bn.history.emptyFilteredTitle}
-          </h2>
-          <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
-            {bn.history.emptyDesc}
-          </p>
-          <Link
-            to="/request/problem"
-            className="mt-5 inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-6 py-3 text-base font-bold text-white hover:bg-[var(--brand-primary-hover)]"
-          >
-            <Search className="h-5 w-5" aria-hidden="true" />
-            <span>{bn.home.primaryCta}</span>
-          </Link>
-        </section>
+              : bn.history.emptyFilteredTitle
+          }
+          description={bn.history.emptyDesc}
+          action={
+            <Button
+              variant="main"
+              to="/request/problem"
+              icon={<Search size={23} aria-hidden="true" />}
+            >
+              {bn.home.primaryCta}
+            </Button>
+          }
+        />
       )}
 
       {!loading && !error && jobs.length > 0 && (
-        <div className="space-y-6">
+        <div className="sb-stack-plates">
           {activeJobs.length > 0 && (
-            <section className="space-y-3">
-              <h2 className="text-base font-bold text-[var(--brand-primary)]">
-                {bn.history.activeSectionTitle}
-              </h2>
-              <div className="space-y-3">{activeJobs.map(renderJobCard)}</div>
+            <section className="sb-stack">
+              <h2 className="sb-t-section">{bn.history.activeSectionTitle}</h2>
+              <div className="sb-stack-plates">
+                {activeJobs.map(renderJobPlate)}
+              </div>
             </section>
           )}
 
           {pastJobs.length > 0 && (
-            <section className="space-y-3">
-              <h2 className="text-base font-bold text-[var(--ink-primary)]">
-                {bn.history.pastSectionTitle}
-              </h2>
-              <div className="space-y-3">{pastJobs.map(renderJobCard)}</div>
+            <section className="sb-stack">
+              <h2 className="sb-t-section">{bn.history.pastSectionTitle}</h2>
+              <div className="sb-stack-plates">
+                {pastJobs.map(renderJobPlate)}
+              </div>
             </section>
           )}
         </div>

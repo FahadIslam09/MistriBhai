@@ -614,11 +614,27 @@
   font-variant-numeric: tabular-nums;
 }
 
+.sb-control input.sb-digits::placeholder {
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.sb-control input.sb-digits:placeholder-shown {
+  letter-spacing: normal;
+  padding-left: 14px;
+}
+
 .sb-control input.sb-money {
   padding-left: 40px;
   font-size: 24px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.sb-control input.sb-money::placeholder {
+  font-size: 16px;
+  font-weight: 400;
 }
 
 .sb-tk-prefix {
