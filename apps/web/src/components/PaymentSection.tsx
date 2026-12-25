@@ -89,7 +89,7 @@ export function PaymentSection({ job }: PaymentSectionProps) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedMethod(method)}
-                className={`min-h-[46px] rounded-xl border-2 px-2 py-2 text-sm font-bold transition-colors ${
+                className={`min-h-[46px] rounded-xl border-2 px-1.5 py-2 text-xs font-bold leading-snug transition-colors sm:px-2 sm:text-sm ${
                   active
                     ? "border-[var(--brand-primary)] bg-[var(--brand-tint)] text-[var(--brand-primary)]"
                     : "border-[var(--border-subtle)] bg-white text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"

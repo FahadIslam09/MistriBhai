@@ -149,7 +149,8 @@ export const bn = {
       descriptionRequiredError: "অন্যান্য সমস্যার ক্ষেত্রে বিবরণ লেখা বাধ্যতামূলক।",
       selectProblemError: "অনুগ্রহ করে একটি সমস্যার ধরন নির্বাচন করুন।",
       photoLabel: "সমস্যার ছবি (ঐচ্ছিক)",
-      photoHint: "JPG, PNG বা WebP ফরম্যাটে সর্বোচ্চ ৫ মেগাবাইটের একটি ছবি যোগ করতে পারেন।",
+      photoHint:
+        "সর্বোচ্চ ৫ মেগাবাইটের একটি ছবি (জেপিজি, পিএনজি বা ওয়েবপি) যোগ করতে পারেন।",
       photoPickButton: "ছবি যোগ করুন",
       photoTooLarge: "ছবির আকার সর্বোচ্চ ৫ মেগাবাইট হতে পারে।",
       photoWrongType: "শুধুমাত্র JPG, PNG বা WebP ছবি নির্বাচন করুন।",
@@ -399,7 +400,7 @@ export const bn = {
     nameLabel: "আপনার নাম",
     namePlaceholder: "যেমন: তানভীর আহমেদ",
     emailLabel: "ইমেইল ঠিকানা",
-    emailPlaceholder: "example@email.com",
+    emailPlaceholder: "আপনার ইমেইল লিখুন",
     phoneLabel: "মোবাইল নম্বর",
     phonePlaceholder: "017XXXXXXXX",
     phoneHint: "১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর (ইংরেজি বা বাংলা সংখ্যায় লিখতে পারবেন)",

@@ -109,7 +109,7 @@ export function JobTimeline({ state }: { state: JobState }) {
                 )}
               </span>
               <span
-                className={`text-[11px] leading-tight sm:text-xs ${
+                className={`min-w-0 break-words text-[10px] leading-tight sm:text-xs ${
                   isCurrent || isDone
                     ? "font-semibold text-[var(--ink-primary)]"
                     : "text-[var(--ink-muted)]"

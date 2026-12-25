@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
@@ -49,8 +49,11 @@ export function RequestConfirmPage() {
   const [loadError, setLoadError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const submittedRef = useRef(false);
 
-  const redirectPath = getRedirectIfEarlierStepUnfinished(draft, 4);
+  const redirectPath = submittedRef.current
+    ? null
+    : getRedirectIfEarlierStepUnfinished(draft, 4);
 
   const loadSummary = useCallback(async () => {
     if (!draft.problemTypeId || !draft.electricianId) return;
@@ -143,8 +146,9 @@ export function RequestConfirmPage() {
         body: formData,
       });
 
-      resetDraft();
+      submittedRef.current = true;
       navigate(`/jobs/${created.id}`, { replace: true });
+      resetDraft();
     } catch (err) {
       if (err instanceof ApiError) {
         setSubmitError(err.message);

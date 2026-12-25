@@ -10,11 +10,16 @@
     "db:local:status": "node scripts/local-pg.mjs status",
     "db:migrate": "pnpm --filter @mistribhai/api db:migrate",
     "db:seed": "pnpm --filter @mistribhai/api db:seed",
+    "demo:reset": "pnpm --filter @mistribhai/api demo:reset",
     "dev:api": "pnpm --filter @mistribhai/api dev",
     "dev:web": "pnpm --filter @mistribhai/web dev",
     "dev": "pnpm --parallel --filter @mistribhai/api --filter @mistribhai/web dev",
     "build": "pnpm --filter @mistribhai/shared build && pnpm --filter @mistribhai/api build && pnpm --filter @mistribhai/web build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @mistribhai/shared test && pnpm --filter @mistribhai/api test"
+    "test": "pnpm --filter @mistribhai/shared test && pnpm --filter @mistribhai/api test",
+    "test:e2e": "node scripts/run-e2e.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
   }
 }

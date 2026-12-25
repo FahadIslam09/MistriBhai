@@ -406,7 +406,7 @@ When the job is accepted, email the customer a link to this page. If the email f
 
 ## Step 8: Phase 1 finish
 
-- [ ] Done
+- [x] Done
 
 **Build**
 - Check every page at 360 px, tablet and computer widths. Fix layout, spacing and long Bangla text.

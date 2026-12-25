@@ -652,7 +652,7 @@ export function DemoElectricianPage() {
                         type="button"
                         aria-pressed={paymentMethod === m}
                         onClick={() => setPaymentMethod(m)}
-                        className={`min-h-[44px] rounded-lg border-2 px-2 py-2 text-sm font-bold ${
+                        className={`min-h-[44px] rounded-lg border-2 px-1.5 py-2 text-xs font-bold leading-snug sm:px-2 sm:text-sm ${
                           paymentMethod === m
                             ? "border-[var(--brand-primary)] bg-[var(--brand-tint)] text-[var(--brand-primary)]"
                             : "border-[var(--border-subtle)] bg-white text-[var(--ink-primary)]"
