@@ -6,14 +6,26 @@ import type { HealthResponse } from "@mistribhai/shared";
 import { env } from "./config/env.js";
 import { checkDbHealth } from "./db/pool.js";
 import { apiTextBn } from "./i18n/bn.js";
+import { createAuth } from "./lib/auth.js";
+import { createEmailSender, type EmailSender } from "./lib/email.js";
 import { logger } from "./lib/logger.js";
+import { attachSession } from "./middleware/auth.js";
+import { createAuthRouter } from "./routes/auth.js";
+import { createProfileRouter } from "./routes/profile.js";
 
 export interface AppDependencies {
   pool: Pool;
+  emailSender?: EmailSender;
+  disableRateLimits?: boolean;
 }
 
-export function createApp({ pool }: AppDependencies): Express {
+export function createApp({
+  pool,
+  emailSender = createEmailSender(),
+  disableRateLimits = env.NODE_ENV === "test",
+}: AppDependencies): Express {
   const app = express();
+  const auth = createAuth(pool);
 
   app.set("trust proxy", 1);
 
@@ -32,6 +44,9 @@ export function createApp({ pool }: AppDependencies): Express {
 
   app.use(express.json({ limit: "1mb" }));
 
+  // Attach authenticated user from Better Auth session cookie on every request
+  app.use(attachSession(auth, pool));
+
   // Health check confirming API can reach PostgreSQL
   app.get("/api/health", async (_req: Request, res: Response) => {
     const dbOk = await checkDbHealth(pool);
@@ -43,6 +58,16 @@ export function createApp({ pool }: AppDependencies): Express {
     };
     res.status(dbOk ? 200 : 503).json(body);
   });
+
+  // Auth & Profile routes
+  app.use(
+    "/api/auth",
+    createAuthRouter({ pool, auth, emailSender, disableRateLimits })
+  );
+  app.use(
+    "/api/profile",
+    createProfileRouter({ pool, auth, disableRateLimits })
+  );
 
   // 404 handler for unknown API routes
   app.use("/api", (_req: Request, res: Response) => {

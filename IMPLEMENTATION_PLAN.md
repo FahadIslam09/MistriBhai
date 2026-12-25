@@ -240,7 +240,7 @@ The database itself must prevent:
 
 ## Step 2: Accounts
 
-- [ ] Done
+- [x] Done
 
 **Build:** registration, email code, login, logout, forgot password and profile.
 

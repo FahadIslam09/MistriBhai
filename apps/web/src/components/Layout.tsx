@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { Menu, X, Zap } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Home, LogIn, LogOut, Menu, User, UserPlus, X, Zap } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import { bn } from "../i18n/bn";
 
 interface LayoutProps {
@@ -8,6 +9,8 @@ interface LayoutProps {
 }
 
 export function Layout({ children }: LayoutProps) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -16,6 +19,12 @@ export function Layout({ children }: LayoutProps) {
         ? "bg-[var(--brand-tint)] text-[var(--brand-primary)]"
         : "text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
     }`;
+
+  async function handleLogout() {
+    setMenuOpen(false);
+    await logout();
+    navigate("/", { replace: true });
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
@@ -31,7 +40,7 @@ export function Layout({ children }: LayoutProps) {
           <Link
             to="/"
             onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2.5 font-bold text-xl text-[var(--ink-primary)]"
+            className="flex items-center gap-2.5 text-xl font-bold text-[var(--ink-primary)]"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-amber-300">
               <Zap className="h-5 w-5" aria-hidden="true" />
@@ -41,8 +50,40 @@ export function Layout({ children }: LayoutProps) {
 
           <nav aria-label="প্রধান নেভিগেশন" className="hidden items-center gap-1 md:flex">
             <NavLink to="/" end className={navLinkClass}>
-              {bn.nav.home}
+              <Home className="h-4 w-4" aria-hidden="true" />
+              <span>{bn.nav.home}</span>
             </NavLink>
+
+            {user ? (
+              <>
+                <NavLink to="/profile" className={navLinkClass}>
+                  <User className="h-4 w-4" aria-hidden="true" />
+                  <span>{bn.nav.profile}</span>
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={() => void handleLogout()}
+                  className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-base font-medium text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>{bn.nav.logout}</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className={navLinkClass}>
+                  <LogIn className="h-4 w-4" aria-hidden="true" />
+                  <span>{bn.nav.login}</span>
+                </NavLink>
+                <NavLink
+                  to="/register"
+                  className="ml-1 inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-base font-semibold text-white hover:bg-[var(--brand-primary-hover)]"
+                >
+                  <UserPlus className="h-4 w-4" aria-hidden="true" />
+                  <span>{bn.nav.register}</span>
+                </NavLink>
+              </>
+            )}
           </nav>
 
           <button
@@ -53,7 +94,11 @@ export function Layout({ children }: LayoutProps) {
             aria-label={menuOpen ? bn.nav.closeMenu : bn.nav.openMenu}
             onClick={() => setMenuOpen((prev) => !prev)}
           >
-            {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            {menuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
 
@@ -70,8 +115,49 @@ export function Layout({ children }: LayoutProps) {
                 className={navLinkClass}
                 onClick={() => setMenuOpen(false)}
               >
-                {bn.nav.home}
+                <Home className="h-4 w-4" aria-hidden="true" />
+                <span>{bn.nav.home}</span>
               </NavLink>
+
+              {user ? (
+                <>
+                  <NavLink
+                    to="/profile"
+                    className={navLinkClass}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <User className="h-4 w-4" aria-hidden="true" />
+                    <span>{bn.nav.profile}</span>
+                  </NavLink>
+                  <button
+                    type="button"
+                    onClick={() => void handleLogout()}
+                    className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-left text-base font-medium text-[var(--danger)] hover:bg-[var(--danger-tint)]"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>{bn.nav.logout}</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <NavLink
+                    to="/login"
+                    className={navLinkClass}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
+                    <span>{bn.nav.login}</span>
+                  </NavLink>
+                  <NavLink
+                    to="/register"
+                    className={navLinkClass}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <UserPlus className="h-4 w-4" aria-hidden="true" />
+                    <span>{bn.nav.register}</span>
+                  </NavLink>
+                </>
+              )}
             </div>
           </nav>
         )}
