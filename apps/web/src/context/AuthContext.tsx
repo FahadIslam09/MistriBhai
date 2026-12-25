@@ -8,8 +8,7 @@ import {
 } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import type { UserProfileDto } from "@mistribhai/shared";
-import { RefreshCw } from "lucide-react";
-import { bn } from "../i18n/bn";
+import { LoadingPlate } from "../components/ui";
 import { apiFetch } from "../lib/api";
 
 interface AuthContextValue {
@@ -73,9 +72,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center gap-2 text-base text-[var(--ink-muted)]">
-        <RefreshCw className="h-5 w-5 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
-        <span>{bn.common.loading}</span>
+      <div className="sb-container-medium">
+        <LoadingPlate />
       </div>
     );
   }

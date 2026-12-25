@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AlertCircle, CheckCircle2, MailCheck, RefreshCw } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { MailCheck, RefreshCw } from "lucide-react";
 import { toBanglaDigits, type UserProfileDto } from "@mistribhai/shared";
-import { FormField } from "../components/FormField";
+import { Button, Field, Notice, Plate, TextLink } from "../components/ui";
 import { getSafeRedirect, useAuth } from "../context/AuthContext";
 import { bn } from "../i18n/bn";
 import { ApiError, apiFetch } from "../lib/api";
@@ -127,51 +127,24 @@ export function VerifyEmailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--brand-tint)] text-[var(--brand-primary)]">
-          <MailCheck className="h-6 w-6" aria-hidden="true" />
-        </div>
-
-        <h1 className="mt-4 text-2xl font-bold text-[var(--ink-primary)]">
-          {bn.auth.verifyEmailTitle}
-        </h1>
-        <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
-          {bn.auth.verifyEmailSubtitle}
-        </p>
-
+    <div className="sb-container-narrow sb-stack-plates">
+      <header className="sb-stack" style={{ gap: 6 }}>
+        <h1 className="sb-t-page">{bn.auth.verifyEmailTitle}</h1>
+        <p className="sb-soft">{bn.auth.verifyEmailSubtitle}</p>
         {email && (
-          <p className="mt-2 text-sm font-medium text-[var(--ink-primary)]">
-            {bn.auth.verifyEmailSentTo}{" "}
-            <span className="font-semibold text-[var(--brand-primary)]">
-              {email}
-            </span>
+          <p>
+            {bn.auth.verifyEmailSentTo} <strong>{email}</strong>
           </p>
         )}
+      </header>
 
-        {info && (
-          <div
-            role="status"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-[var(--brand-tint)] p-3 text-sm font-medium text-[var(--brand-primary)]"
-          >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{info}</span>
-          </div>
-        )}
+      <Plate className="sb-stack">
+        {info && <Notice tone="good">{info}</Notice>}
+        {error && <Notice tone="bad">{error}</Notice>}
 
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-[var(--danger-tint)] p-3 text-sm font-medium text-[var(--danger)]"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleVerify} className="mt-5 space-y-4" noValidate>
+        <form onSubmit={handleVerify} className="sb-stack" noValidate>
           {!user && (
-            <FormField
+            <Field
               id="verify-email-input"
               label={bn.auth.emailLabel}
               type="email"
@@ -182,97 +155,81 @@ export function VerifyEmailPage() {
             />
           )}
 
-          <FormField
+          <Field
             id="verify-code"
             label={bn.auth.codeLabel}
+            variant="digits"
             inputMode="numeric"
             placeholder={bn.auth.codePlaceholder}
             maxLength={6}
             required
-            className="tabular-nums text-center text-2xl font-bold tracking-[0.3em]"
             value={code}
             onChange={(e) => setCode(e.target.value)}
           />
 
-          <button
+          <Button
             type="submit"
-            disabled={submitting}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-5 py-3 text-base font-semibold text-white hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
+            variant="main"
+            busy={submitting}
+            busyText={bn.auth.verifying}
+            icon={<MailCheck size={22} aria-hidden="true" />}
           >
-            <MailCheck className="h-5 w-5" aria-hidden="true" />
-            <span>{submitting ? bn.auth.verifying : bn.auth.verifyButton}</span>
-          </button>
+            {bn.auth.verifyButton}
+          </Button>
         </form>
 
-        <div className="mt-5 space-y-3 border-t border-[var(--border-subtle)] pt-4">
-          <button
-            type="button"
-            disabled={resending || cooldown > 0}
-            onClick={() => void handleResend()}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-white px-4 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${resending ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-            <span>
-              {cooldown > 0
-                ? bn.auth.resendWait(toBanglaDigits(cooldown))
-                : bn.auth.resendCode}
-            </span>
-          </button>
+        <Button
+          variant="quiet"
+          disabled={cooldown > 0}
+          busy={resending}
+          onClick={() => void handleResend()}
+          icon={<RefreshCw size={20} aria-hidden="true" />}
+        >
+          {cooldown > 0
+            ? bn.auth.resendWait(toBanglaDigits(cooldown))
+            : bn.auth.resendCode}
+        </Button>
+      </Plate>
 
-          {user && !user.emailVerified && (
-            <div>
-              <button
-                type="button"
-                onClick={() => setShowCorrectEmail((v) => !v)}
-                className="w-full py-1 text-center text-sm font-medium text-[var(--brand-primary)] hover:underline"
-              >
-                {bn.auth.wrongEmailToggle}
-              </button>
+      {/* Other links & optional email correction below the plate */}
+      {user && !user.emailVerified && (
+        <div className="sb-stack" style={{ alignItems: "center" }}>
+          <TextLink onClick={() => setShowCorrectEmail((v) => !v)}>
+            {bn.auth.wrongEmailToggle}
+          </TextLink>
 
-              {showCorrectEmail && (
-                <form
-                  onSubmit={handleCorrectEmail}
-                  className="mt-3 space-y-3 rounded-lg bg-[var(--bg-canvas)] p-3.5"
+          {showCorrectEmail && (
+            <Plate style={{ width: "100%" }}>
+              <form onSubmit={handleCorrectEmail} className="sb-stack" noValidate>
+                <Field
+                  id="correct-email"
+                  label={bn.auth.correctEmailLabel}
+                  type="email"
+                  placeholder={bn.auth.emailPlaceholder}
+                  required
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  error={correctEmailError}
+                />
+                <Button
+                  type="submit"
+                  variant="outline"
+                  busy={correcting}
+                  busyText={bn.common.saving}
                 >
-                  <FormField
-                    id="correct-email"
-                    label={bn.auth.correctEmailLabel}
-                    type="email"
-                    placeholder={bn.auth.emailPlaceholder}
-                    required
-                    value={newEmail}
-                    onChange={(e) => setNewEmail(e.target.value)}
-                    error={correctEmailError}
-                  />
-                  <button
-                    type="submit"
-                    disabled={correcting}
-                    className="min-h-[44px] w-full rounded-lg bg-[var(--ink-primary)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
-                  >
-                    {correcting
-                      ? bn.common.saving
-                      : bn.auth.correctEmailButton}
-                  </button>
-                </form>
-              )}
-            </div>
-          )}
-
-          {!user && (
-            <p className="text-center text-sm">
-              <Link
-                to="/login"
-                className="font-semibold text-[var(--brand-primary)] hover:underline"
-              >
-                {bn.auth.backToLogin}
-              </Link>
-            </p>
+                  {bn.auth.correctEmailButton}
+                </Button>
+              </form>
+            </Plate>
           )}
         </div>
-      </div>
+      )}
+
+      {!user && (
+        <div style={{ textAlign: "center" }}>
+          <TextLink to="/login">{bn.auth.backToLogin}</TextLink>
+        </div>
+      )}
     </div>
   );
 }

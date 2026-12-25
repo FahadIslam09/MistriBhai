@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  AlertCircle,
   CheckCircle2,
   KeyRound,
   LogOut,
@@ -10,7 +9,14 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { UserProfileDto } from "@mistribhai/shared";
-import { FormField } from "../components/FormField";
+import {
+  Badge,
+  Button,
+  CodeDisplay,
+  Field,
+  Notice,
+  Plate,
+} from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { bn } from "../i18n/bn";
 import { ApiError, apiFetch } from "../lib/api";
@@ -164,47 +170,26 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-6">
-      <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
-        {bn.profile.title}
-      </h1>
+    <div className="sb-container-medium sb-stack-plates">
+      <h1 className="sb-t-page">{bn.profile.title}</h1>
 
-      {/* Account info */}
-      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-[var(--ink-primary)]">
-            {bn.profile.accountInfo}
-          </h2>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-tint)] px-3 py-1 text-xs font-semibold text-[var(--brand-primary)]">
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            <span>{bn.profile.emailVerifiedBadge}</span>
-          </span>
-        </div>
+      {/* 1. Account details plate */}
+      <Plate
+        title={bn.profile.accountInfo}
+        headerRight={
+          <Badge tone="good" icon={<ShieldCheck size={18} aria-hidden="true" />}>
+            {bn.profile.emailVerifiedBadge}
+          </Badge>
+        }
+        className="sb-stack"
+      >
+        <p className="sb-soft">{user.email}</p>
 
-        <p className="mt-2 text-sm text-[var(--ink-muted)]">{user.email}</p>
+        {profileMsg && <Notice tone="good">{profileMsg}</Notice>}
+        {profileErr && <Notice tone="bad">{profileErr}</Notice>}
 
-        {profileMsg && (
-          <div
-            role="status"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-[var(--brand-tint)] p-3 text-sm font-medium text-[var(--brand-primary)]"
-          >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{profileMsg}</span>
-          </div>
-        )}
-
-        {profileErr && (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-[var(--danger-tint)] p-3 text-sm font-medium text-[var(--danger)]"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{profileErr}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSaveProfile} className="mt-4 space-y-4" noValidate>
-          <FormField
+        <form onSubmit={handleSaveProfile} className="sb-stack" noValidate>
+          <Field
             id="profile-name"
             label={bn.auth.nameLabel}
             required
@@ -213,156 +198,99 @@ export function ProfilePage() {
             error={profileFieldErrs.name}
           />
 
-          <FormField
+          <Field
             id="profile-phone"
             label={bn.auth.phoneLabel}
             type="tel"
             inputMode="tel"
             hint={bn.profile.phoneChangeHint}
             required
-            className="tabular-nums"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             error={profileFieldErrs.phone}
           />
 
-          <button
+          <Button
             type="submit"
-            disabled={savingProfile}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-5 py-2.5 text-base font-semibold text-white hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
+            variant="main"
+            busy={savingProfile}
+            busyText={bn.common.saving}
+            icon={<Save size={22} aria-hidden="true" />}
           >
-            <Save className="h-5 w-5" aria-hidden="true" />
-            <span>
-              {savingProfile ? bn.common.saving : bn.profile.saveProfile}
-            </span>
-          </button>
+            {bn.profile.saveProfile}
+          </Button>
         </form>
-      </section>
+      </Plate>
 
-      {/* Demo phone verification */}
-      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--ink-primary)]">
-            <Phone className="h-5 w-5 text-[var(--brand-primary)]" aria-hidden="true" />
-            <span>{bn.profile.demoPhoneTitle}</span>
-          </h2>
-          {user.phoneDemoVerified && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-tint)] px-3 py-1 text-xs font-semibold text-[var(--brand-primary)]">
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>{bn.profile.demoPhoneVerifiedBadge}</span>
-            </span>
-          )}
-        </div>
+      {/* 2. Demo phone verification plate */}
+      <Plate
+        title={bn.profile.demoPhoneTitle}
+        headerRight={
+          user.phoneDemoVerified ? (
+            <Badge tone="good" icon={<CheckCircle2 size={18} aria-hidden="true" />}>
+              {bn.profile.demoPhoneVerifiedBadge}
+            </Badge>
+          ) : undefined
+        }
+        className="sb-stack"
+      >
+        <p className="sb-soft">{bn.profile.demoPhoneDescription}</p>
 
-        <p className="mt-2 text-sm text-[var(--ink-muted)]">
-          {bn.profile.demoPhoneDescription}
-        </p>
-
-        {demoMsg && (
-          <div
-            role="status"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-[var(--brand-tint)] p-3 text-sm font-medium text-[var(--brand-primary)]"
-          >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{demoMsg}</span>
-          </div>
-        )}
-
-        {demoErr && (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-[var(--danger-tint)] p-3 text-sm font-medium text-[var(--danger)]"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{demoErr}</span>
-          </div>
-        )}
+        {demoMsg && <Notice tone="good">{demoMsg}</Notice>}
+        {demoErr && <Notice tone="bad">{demoErr}</Notice>}
 
         {!user.phoneDemoVerified && (
-          <div className="mt-4 space-y-4">
-            <button
-              type="button"
-              disabled={requestingDemo}
+          <div className="sb-stack">
+            <Button
+              variant="outline"
+              busy={requestingDemo}
+              busyText={bn.profile.demoPhoneRequesting}
               onClick={() => void handleRequestDemoPhone()}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg border border-[var(--brand-primary)] bg-white px-4 py-2.5 text-base font-semibold text-[var(--brand-primary)] hover:bg-[var(--brand-tint)] disabled:opacity-60"
+              icon={<Phone size={21} aria-hidden="true" />}
             >
-              <Phone className="h-5 w-5" aria-hidden="true" />
-              <span>
-                {requestingDemo
-                  ? bn.profile.demoPhoneRequesting
-                  : bn.profile.demoPhoneButton}
-              </span>
-            </button>
+              {bn.profile.demoPhoneButton}
+            </Button>
 
             {demoCodeDisplay && (
-              <div className="space-y-4 rounded-lg border border-amber-300 bg-[var(--amber-tint)] p-4">
-                <p className="text-sm font-medium text-[var(--amber-ink)]">
-                  {bn.messages.demoPhoneCodePrefix}{" "}
-                  <span className="mt-2 block text-center font-bold text-3xl tracking-[0.28em] text-[var(--ink-primary)] tabular-nums">
-                    {demoCodeDisplay}
-                  </span>
-                </p>
+              <div className="sb-stack">
+                <Notice tone="warn">{bn.messages.demoPhoneCodePrefix}</Notice>
+                <CodeDisplay code={demoCodeDisplay} digits={6} />
 
-                <form onSubmit={handleVerifyDemoPhone} className="space-y-3">
-                  <FormField
+                <form onSubmit={handleVerifyDemoPhone} className="sb-stack">
+                  <Field
                     id="demo-phone-code"
                     label={bn.profile.demoPhoneCodeInputLabel}
+                    variant="digits"
                     inputMode="numeric"
                     placeholder="482913"
                     maxLength={6}
                     required
-                    className="tabular-nums text-center text-xl font-bold tracking-[0.25em]"
                     value={demoCodeInput}
                     onChange={(e) => setDemoCodeInput(e.target.value)}
                   />
-                  <button
+                  <Button
                     type="submit"
-                    disabled={verifyingDemo}
-                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2.5 text-base font-semibold text-white hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
+                    variant="main"
+                    busy={verifyingDemo}
+                    busyText={bn.auth.verifying}
+                    icon={<CheckCircle2 size={22} aria-hidden="true" />}
                   >
-                    <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                    <span>
-                      {verifyingDemo
-                        ? bn.auth.verifying
-                        : bn.profile.demoPhoneVerifyButton}
-                    </span>
-                  </button>
+                    {bn.profile.demoPhoneVerifyButton}
+                  </Button>
                 </form>
               </div>
             )}
           </div>
         )}
-      </section>
+      </Plate>
 
-      {/* Change password */}
-      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
-        <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--ink-primary)]">
-          <KeyRound className="h-5 w-5 text-[var(--brand-primary)]" aria-hidden="true" />
-          <span>{bn.profile.changePasswordTitle}</span>
-        </h2>
+      {/* 3. Password plate */}
+      <Plate title={bn.profile.changePasswordTitle} className="sb-stack">
+        {pwMsg && <Notice tone="good">{pwMsg}</Notice>}
+        {pwErr && <Notice tone="bad">{pwErr}</Notice>}
 
-        {pwMsg && (
-          <div
-            role="status"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-[var(--brand-tint)] p-3 text-sm font-medium text-[var(--brand-primary)]"
-          >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{pwMsg}</span>
-          </div>
-        )}
-
-        {pwErr && (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-[var(--danger-tint)] p-3 text-sm font-medium text-[var(--danger)]"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{pwErr}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleChangePassword} className="mt-4 space-y-4" noValidate>
-          <FormField
+        <form onSubmit={handleChangePassword} className="sb-stack" noValidate>
+          <Field
             id="current-password"
             label={bn.auth.currentPasswordLabel}
             type="password"
@@ -373,7 +301,7 @@ export function ProfilePage() {
             error={pwFieldErrs.currentPassword}
           />
 
-          <FormField
+          <Field
             id="new-password"
             label={bn.auth.newPasswordLabel}
             type="password"
@@ -385,36 +313,29 @@ export function ProfilePage() {
             error={pwFieldErrs.newPassword}
           />
 
-          <button
+          <Button
             type="submit"
-            disabled={changingPw}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--ink-primary)] px-5 py-2.5 text-base font-semibold text-white hover:opacity-90 disabled:opacity-60"
+            variant="main"
+            busy={changingPw}
+            busyText={bn.common.saving}
+            icon={<KeyRound size={22} aria-hidden="true" />}
           >
-            <KeyRound className="h-5 w-5" aria-hidden="true" />
-            <span>
-              {changingPw ? bn.common.saving : bn.profile.changePasswordButton}
-            </span>
-          </button>
+            {bn.profile.changePasswordButton}
+          </Button>
         </form>
-      </section>
+      </Plate>
 
-      {/* Logout */}
-      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
-        <h2 className="text-lg font-bold text-[var(--ink-primary)]">
-          {bn.profile.logoutSectionTitle}
-        </h2>
-        <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          {bn.profile.logoutDescription}
-        </p>
-        <button
-          type="button"
+      {/* 4. Log out plate */}
+      <Plate title={bn.profile.logoutSectionTitle} className="sb-stack">
+        <p className="sb-soft">{bn.profile.logoutDescription}</p>
+        <Button
+          variant="danger"
           onClick={() => void handleLogout()}
-          className="mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg border border-red-300 bg-white px-5 py-2.5 text-base font-semibold text-[var(--danger)] hover:bg-[var(--danger-tint)]"
+          icon={<LogOut size={21} aria-hidden="true" />}
         >
-          <LogOut className="h-5 w-5" aria-hidden="true" />
-          <span>{bn.nav.logout}</span>
-        </button>
-      </section>
+          {bn.nav.logout}
+        </Button>
+      </Plate>
     </div>
   );
 }

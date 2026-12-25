@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AlertCircle, UserPlus } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { UserPlus } from "lucide-react";
 import type { UserProfileDto } from "@mistribhai/shared";
-import { FormField } from "../components/FormField";
+import { Button, Field, Notice, Plate, TextLink } from "../components/ui";
 import { getSafeRedirect, useAuth } from "../context/AuthContext";
 import { bn } from "../i18n/bn";
 import { ApiError, apiFetch } from "../lib/api";
@@ -60,27 +60,17 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
-        <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
-          {bn.auth.registerTitle}
-        </h1>
-        <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
-          {bn.auth.registerSubtitle}
-        </p>
+    <div className="sb-container-narrow sb-stack-plates">
+      <header className="sb-stack" style={{ gap: 6 }}>
+        <h1 className="sb-t-page">{bn.auth.registerTitle}</h1>
+        <p className="sb-soft">{bn.auth.registerSubtitle}</p>
+      </header>
 
-        {formError && (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-[var(--danger-tint)] p-3 text-sm font-medium text-[var(--danger)]"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{formError}</span>
-          </div>
-        )}
+      <Plate className="sb-stack">
+        {formError && <Notice tone="bad">{formError}</Notice>}
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
-          <FormField
+        <form onSubmit={handleSubmit} className="sb-stack" noValidate>
+          <Field
             id="register-name"
             label={bn.auth.nameLabel}
             placeholder={bn.auth.namePlaceholder}
@@ -91,7 +81,7 @@ export function RegisterPage() {
             error={fieldErrors.name}
           />
 
-          <FormField
+          <Field
             id="register-email"
             label={bn.auth.emailLabel}
             type="email"
@@ -103,7 +93,7 @@ export function RegisterPage() {
             error={fieldErrors.email}
           />
 
-          <FormField
+          <Field
             id="register-phone"
             label={bn.auth.phoneLabel}
             type="tel"
@@ -117,7 +107,7 @@ export function RegisterPage() {
             error={fieldErrors.phone}
           />
 
-          <FormField
+          <Field
             id="register-password"
             label={bn.auth.passwordLabel}
             type="password"
@@ -129,28 +119,22 @@ export function RegisterPage() {
             error={fieldErrors.password}
           />
 
-          <button
+          <Button
             type="submit"
-            disabled={submitting}
-            className="mt-2 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-5 py-3 text-base font-semibold text-white hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
+            variant="main"
+            busy={submitting}
+            busyText={bn.auth.registering}
+            icon={<UserPlus size={22} aria-hidden="true" />}
           >
-            <UserPlus className="h-5 w-5" aria-hidden="true" />
-            <span>
-              {submitting ? bn.auth.registering : bn.auth.registerButton}
-            </span>
-          </button>
+            {bn.auth.registerButton}
+          </Button>
         </form>
+      </Plate>
 
-        <p className="mt-6 text-center text-sm text-[var(--ink-muted)]">
-          {bn.auth.alreadyHaveAccount}{" "}
-          <Link
-            to={`/login${redirectQuery}`}
-            className="font-semibold text-[var(--brand-primary)] underline-offset-2 hover:underline"
-          >
-            {bn.nav.login}
-          </Link>
-        </p>
-      </div>
+      <p className="sb-wrap sb-soft" style={{ justifyContent: "center" }}>
+        <span>{bn.auth.alreadyHaveAccount}</span>
+        <TextLink to={`/login${redirectQuery}`}>{bn.nav.login}</TextLink>
+      </p>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { AlertCircle, CheckCircle2, KeyRound, Send } from "lucide-react";
-import { FormField } from "../components/FormField";
+import { useNavigate } from "react-router-dom";
+import { KeyRound, Send } from "lucide-react";
+import { Button, Field, Notice, Plate, TextLink } from "../components/ui";
 import { bn } from "../i18n/bn";
 import { ApiError, apiFetch } from "../lib/api";
 
@@ -73,42 +73,21 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--brand-tint)] text-[var(--brand-primary)]">
-          <KeyRound className="h-6 w-6" aria-hidden="true" />
-        </div>
-
-        <h1 className="mt-4 text-2xl font-bold text-[var(--ink-primary)]">
+    <div className="sb-container-narrow sb-stack-plates">
+      <header className="sb-stack" style={{ gap: 6 }}>
+        <h1 className="sb-t-page">
           {step === "request" ? bn.auth.forgotTitle : bn.auth.resetPasswordTitle}
         </h1>
-        <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
-          {bn.auth.forgotSubtitle}
-        </p>
+        <p className="sb-soft">{bn.auth.forgotSubtitle}</p>
+      </header>
 
-        {info && (
-          <div
-            role="status"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-[var(--brand-tint)] p-3 text-sm font-medium text-[var(--brand-primary)]"
-          >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{info}</span>
-          </div>
-        )}
-
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-[var(--danger-tint)] p-3 text-sm font-medium text-[var(--danger)]"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
-          </div>
-        )}
+      <Plate className="sb-stack">
+        {info && <Notice tone="good">{info}</Notice>}
+        {error && <Notice tone="bad">{error}</Notice>}
 
         {step === "request" ? (
-          <form onSubmit={handleRequestCode} className="mt-5 space-y-4" noValidate>
-            <FormField
+          <form onSubmit={handleRequestCode} className="sb-stack" noValidate>
+            <Field
               id="forgot-email"
               label={bn.auth.emailLabel}
               type="email"
@@ -119,20 +98,19 @@ export function ForgotPasswordPage() {
               onChange={(e) => setEmail(e.target.value)}
               error={fieldErrors.email}
             />
-            <button
+            <Button
               type="submit"
-              disabled={submitting}
-              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-5 py-3 text-base font-semibold text-white hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
+              variant="main"
+              busy={submitting}
+              busyText={bn.auth.sendingCode}
+              icon={<Send size={22} aria-hidden="true" />}
             >
-              <Send className="h-5 w-5" aria-hidden="true" />
-              <span>
-                {submitting ? bn.auth.sendingCode : bn.auth.sendResetCode}
-              </span>
-            </button>
+              {bn.auth.sendResetCode}
+            </Button>
           </form>
         ) : (
-          <form onSubmit={handleReset} className="mt-5 space-y-4" noValidate>
-            <FormField
+          <form onSubmit={handleReset} className="sb-stack" noValidate>
+            <Field
               id="reset-email"
               label={bn.auth.emailLabel}
               type="email"
@@ -142,20 +120,20 @@ export function ForgotPasswordPage() {
               error={fieldErrors.email}
             />
 
-            <FormField
+            <Field
               id="reset-code"
               label={bn.auth.codeLabel}
+              variant="digits"
               inputMode="numeric"
               placeholder={bn.auth.codePlaceholder}
               maxLength={6}
               required
-              className="tabular-nums text-center text-2xl font-bold tracking-[0.3em]"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               error={fieldErrors.code}
             />
 
-            <FormField
+            <Field
               id="reset-new-password"
               label={bn.auth.newPasswordLabel}
               type="password"
@@ -167,29 +145,21 @@ export function ForgotPasswordPage() {
               error={fieldErrors.newPassword}
             />
 
-            <button
+            <Button
               type="submit"
-              disabled={submitting}
-              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-5 py-3 text-base font-semibold text-white hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
+              variant="main"
+              busy={submitting}
+              busyText={bn.auth.resetting}
+              icon={<KeyRound size={22} aria-hidden="true" />}
             >
-              <KeyRound className="h-5 w-5" aria-hidden="true" />
-              <span>
-                {submitting
-                  ? bn.auth.resetting
-                  : bn.auth.resetPasswordButton}
-              </span>
-            </button>
+              {bn.auth.resetPasswordButton}
+            </Button>
           </form>
         )}
+      </Plate>
 
-        <p className="mt-6 text-center text-sm">
-          <Link
-            to="/login"
-            className="font-semibold text-[var(--brand-primary)] hover:underline"
-          >
-            {bn.auth.backToLogin}
-          </Link>
-        </p>
+      <div style={{ textAlign: "center" }}>
+        <TextLink to="/login">{bn.auth.backToLogin}</TextLink>
       </div>
     </div>
   );

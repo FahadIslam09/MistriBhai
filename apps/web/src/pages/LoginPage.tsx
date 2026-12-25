@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AlertCircle, CheckCircle2, LogIn } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { LogIn } from "lucide-react";
 import type { UserProfileDto } from "@mistribhai/shared";
-import { FormField } from "../components/FormField";
+import { Button, Field, Notice, Plate, TextLink } from "../components/ui";
 import { getSafeRedirect, useAuth } from "../context/AuthContext";
 import { bn } from "../i18n/bn";
 import { ApiError, apiFetch } from "../lib/api";
@@ -65,37 +65,18 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
-        <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
-          {bn.auth.loginTitle}
-        </h1>
-        <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
-          {bn.auth.loginSubtitle}
-        </p>
+    <div className="sb-container-narrow sb-stack-plates">
+      <header className="sb-stack" style={{ gap: 6 }}>
+        <h1 className="sb-t-page">{bn.auth.loginTitle}</h1>
+        <p className="sb-soft">{bn.auth.loginSubtitle}</p>
+      </header>
 
-        {state.notice && (
-          <div
-            role="status"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-[var(--brand-tint)] p-3 text-sm font-medium text-[var(--brand-primary)]"
-          >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{state.notice}</span>
-          </div>
-        )}
+      <Plate className="sb-stack">
+        {state.notice && <Notice tone="good">{state.notice}</Notice>}
+        {error && <Notice tone="bad">{error}</Notice>}
 
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-[var(--danger-tint)] p-3 text-sm font-medium text-[var(--danger)]"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
-          <FormField
+        <form onSubmit={handleSubmit} className="sb-stack" noValidate>
+          <Field
             id="login-email"
             label={bn.auth.emailLabel}
             type="email"
@@ -107,7 +88,7 @@ export function LoginPage() {
             error={fieldErrors.email}
           />
 
-          <FormField
+          <Field
             id="login-password"
             label={bn.auth.passwordLabel}
             type="password"
@@ -118,33 +99,25 @@ export function LoginPage() {
             error={fieldErrors.password}
           />
 
-          <div className="text-right">
-            <Link
-              to="/forgot-password"
-              className="text-sm font-medium text-[var(--brand-primary)] hover:underline"
-            >
-              {bn.auth.forgotPasswordLink}
-            </Link>
-          </div>
-
-          <button
+          <Button
             type="submit"
-            disabled={submitting}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-5 py-3 text-base font-semibold text-white hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
+            variant="main"
+            busy={submitting}
+            busyText={bn.auth.loggingIn}
+            icon={<LogIn size={22} aria-hidden="true" />}
           >
-            <LogIn className="h-5 w-5" aria-hidden="true" />
-            <span>{submitting ? bn.auth.loggingIn : bn.auth.loginButton}</span>
-          </button>
+            {bn.auth.loginButton}
+          </Button>
         </form>
+      </Plate>
 
-        <p className="mt-6 text-center text-sm text-[var(--ink-muted)]">
-          {bn.auth.noAccountYet}{" "}
-          <Link
-            to={`/register${redirectQuery}`}
-            className="font-semibold text-[var(--brand-primary)] underline-offset-2 hover:underline"
-          >
+      <div className="sb-stack" style={{ alignItems: "center", gap: 4 }}>
+        <TextLink to="/forgot-password">{bn.auth.forgotPasswordLink}</TextLink>
+        <p className="sb-wrap sb-soft" style={{ justifyContent: "center" }}>
+          <span>{bn.auth.noAccountYet}</span>
+          <TextLink to={`/register${redirectQuery}`}>
             {bn.nav.register}
-          </Link>
+          </TextLink>
         </p>
       </div>
     </div>
