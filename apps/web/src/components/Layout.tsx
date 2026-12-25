@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { bn } from "../i18n/bn";
+import { Plate, TextLink } from "./ui";
 
 interface LayoutProps {
   children: ReactNode;
@@ -25,13 +26,6 @@ export function Layout({ children }: LayoutProps) {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center gap-2 rounded-lg px-3 py-2 text-base font-medium transition-colors ${
-      isActive
-        ? "bg-[var(--brand-tint)] text-[var(--brand-primary)]"
-        : "text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
-    }`;
-
   async function handleLogout() {
     setMenuOpen(false);
     await logout();
@@ -39,195 +33,156 @@ export function Layout({ children }: LayoutProps) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--brand-primary)] focus:px-4 focus:py-2 focus:text-white"
+        className="sr-only focus:not-sr-only"
+        style={{
+          position: "fixed",
+          left: 16,
+          top: 16,
+          zIndex: 60,
+          background: "var(--green)",
+          color: "var(--on-solid)",
+          padding: "10px 16px",
+          borderRadius: 10,
+          fontWeight: 700,
+          textDecoration: "none",
+        }}
       >
         {bn.brand.skipToContent}
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
+      <header className="sb-header">
+        <div className="sb-header-inner">
           <Link
             to="/"
             onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2.5 text-xl font-bold text-[var(--ink-primary)]"
+            className="sb-logo"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-amber-300">
-              <Zap className="h-5 w-5" aria-hidden="true" />
+            <span className="sb-logo-mark" aria-hidden="true">
+              <Zap size={22} />
             </span>
             <span>{bn.brand.name}</span>
           </Link>
 
-          <nav aria-label="প্রধান নেভিগেশন" className="hidden items-center gap-1 md:flex">
-            <NavLink to="/" end className={navLinkClass}>
-              <Home className="h-4 w-4" aria-hidden="true" />
-              <span>{bn.nav.home}</span>
+          {/* Desktop nav (>= 1024px): text links without icons, green underline on current page */}
+          <nav aria-label="প্রধান নেভিগেশন" className="sb-nav">
+            <NavLink to="/" end>
+              {bn.nav.home}
             </NavLink>
-            <NavLink to="/request/problem" className={navLinkClass}>
-              <Search className="h-4 w-4" aria-hidden="true" />
-              <span>{bn.nav.findElectrician}</span>
-            </NavLink>
-            <NavLink to="/help" className={navLinkClass}>
-              <HelpCircle className="h-4 w-4" aria-hidden="true" />
-              <span>{bn.nav.help}</span>
-            </NavLink>
+            <NavLink to="/request/problem">{bn.nav.findElectrician}</NavLink>
+            <NavLink to="/help">{bn.nav.help}</NavLink>
 
             {user ? (
               <>
                 {user.role === "customer" && (
-                  <NavLink to="/jobs" className={navLinkClass}>
-                    <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                    <span>{bn.nav.myJobs}</span>
-                  </NavLink>
+                  <NavLink to="/jobs">{bn.nav.myJobs}</NavLink>
                 )}
-                <NavLink to="/profile" className={navLinkClass}>
-                  <User className="h-4 w-4" aria-hidden="true" />
-                  <span>{bn.nav.profile}</span>
-                </NavLink>
+                <NavLink to="/profile">{bn.nav.profile}</NavLink>
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
-                  className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-base font-medium text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+                  className="sb-nav-join"
                 >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                  <span>{bn.nav.logout}</span>
+                  {bn.nav.logout}
                 </button>
               </>
             ) : (
               <>
-                <NavLink to="/login" className={navLinkClass}>
-                  <LogIn className="h-4 w-4" aria-hidden="true" />
-                  <span>{bn.nav.login}</span>
-                </NavLink>
-                <NavLink
-                  to="/register"
-                  className="ml-1 inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-base font-semibold text-white hover:bg-[var(--brand-primary-hover)]"
-                >
-                  <UserPlus className="h-4 w-4" aria-hidden="true" />
-                  <span>{bn.nav.register}</span>
+                <NavLink to="/login">{bn.nav.login}</NavLink>
+                <NavLink to="/register" className="sb-nav-join">
+                  {bn.nav.register}
                 </NavLink>
               </>
             )}
           </nav>
 
+          {/* Phone / tablet menu toggle (< 1024px) */}
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] md:hidden"
+            className="sb-menu-btn"
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={menuOpen ? bn.nav.closeMenu : bn.nav.openMenu}
             onClick={() => setMenuOpen((prev) => !prev)}
           >
             {menuOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
+              <X size={24} aria-hidden="true" />
             ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <Menu size={24} aria-hidden="true" />
             )}
           </button>
         </div>
 
+        {/* Mobile menu plate (< 1024px): icon + word per row */}
         {menuOpen && (
-          <nav
-            id="mobile-nav-drawer"
-            aria-label="মোবাইল নেভিগেশন"
-            className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 md:hidden"
-          >
-            <div className="flex flex-col gap-1">
-              <NavLink
-                to="/"
-                end
-                className={navLinkClass}
-                onClick={() => setMenuOpen(false)}
-              >
-                <Home className="h-4 w-4" aria-hidden="true" />
+          <div className="sb-mobile-menu-wrap">
+            <Plate
+              as="nav"
+              id="mobile-nav-drawer"
+              aria-label="মোবাইল নেভিগেশন"
+              className="sb-menu"
+            >
+              <NavLink to="/" end onClick={() => setMenuOpen(false)}>
+                <Home size={22} aria-hidden="true" />
                 <span>{bn.nav.home}</span>
               </NavLink>
               <NavLink
                 to="/request/problem"
-                className={navLinkClass}
                 onClick={() => setMenuOpen(false)}
               >
-                <Search className="h-4 w-4" aria-hidden="true" />
+                <Search size={22} aria-hidden="true" />
                 <span>{bn.nav.findElectrician}</span>
               </NavLink>
-              <NavLink
-                to="/help"
-                className={navLinkClass}
-                onClick={() => setMenuOpen(false)}
-              >
-                <HelpCircle className="h-4 w-4" aria-hidden="true" />
+              {user && user.role === "customer" && (
+                <NavLink to="/jobs" onClick={() => setMenuOpen(false)}>
+                  <ClipboardList size={22} aria-hidden="true" />
+                  <span>{bn.nav.myJobs}</span>
+                </NavLink>
+              )}
+              <NavLink to="/help" onClick={() => setMenuOpen(false)}>
+                <HelpCircle size={22} aria-hidden="true" />
                 <span>{bn.nav.help}</span>
               </NavLink>
 
               {user ? (
                 <>
-                  {user.role === "customer" && (
-                    <NavLink
-                      to="/jobs"
-                      className={navLinkClass}
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                      <span>{bn.nav.myJobs}</span>
-                    </NavLink>
-                  )}
-                  <NavLink
-                    to="/profile"
-                    className={navLinkClass}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <User className="h-4 w-4" aria-hidden="true" />
+                  <NavLink to="/profile" onClick={() => setMenuOpen(false)}>
+                    <User size={22} aria-hidden="true" />
                     <span>{bn.nav.profile}</span>
                   </NavLink>
-                  <button
-                    type="button"
-                    onClick={() => void handleLogout()}
-                    className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-left text-base font-medium text-[var(--danger)] hover:bg-[var(--danger-tint)]"
-                  >
-                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <button type="button" onClick={() => void handleLogout()}>
+                    <LogOut size={22} aria-hidden="true" />
                     <span>{bn.nav.logout}</span>
                   </button>
                 </>
               ) : (
                 <>
-                  <NavLink
-                    to="/login"
-                    className={navLinkClass}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <LogIn className="h-4 w-4" aria-hidden="true" />
+                  <NavLink to="/login" onClick={() => setMenuOpen(false)}>
+                    <LogIn size={22} aria-hidden="true" />
                     <span>{bn.nav.login}</span>
                   </NavLink>
-                  <NavLink
-                    to="/register"
-                    className={navLinkClass}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <UserPlus className="h-4 w-4" aria-hidden="true" />
+                  <NavLink to="/register" onClick={() => setMenuOpen(false)}>
+                    <UserPlus size={22} aria-hidden="true" />
                     <span>{bn.nav.register}</span>
                   </NavLink>
                 </>
               )}
-            </div>
-          </nav>
+            </Plate>
+          </div>
         )}
       </header>
 
-      <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">
+      <main id="main-content" className="sb-main">
         {children}
       </main>
 
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-5 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-medium text-[var(--ink-primary)]">{bn.brand.name}</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link to="/help" className="hover:text-[var(--brand-primary)] hover:underline">
-              {bn.nav.help}
-            </Link>
-            <p>{bn.footer.note}</p>
-          </div>
+      <footer className="sb-footer">
+        <div className="sb-footer-inner sb-between">
+          <strong>{bn.brand.name}</strong>
+          <TextLink to="/help">{bn.nav.help}</TextLink>
+          <span>{bn.footer.note}</span>
         </div>
       </footer>
     </div>

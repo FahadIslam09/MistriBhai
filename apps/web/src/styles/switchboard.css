@@ -1180,7 +1180,36 @@
 .sb-home-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  grid-template-areas:
+    "intro"
+    "board"
+    "cta";
+  gap: 16px;
+}
+
+.sb-home-intro {
+  grid-area: intro;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sb-home-board {
+  grid-area: board;
+}
+
+.sb-home-cta {
+  grid-area: cta;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sb-home-fee-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .sb-home-steps {
@@ -1191,17 +1220,44 @@
 
 .sb-home-step {
   display: flex;
-  gap: 14px;
+  gap: 16px;
   align-items: flex-start;
 }
 
 .sb-home-step-num {
-  font-size: 36px;
+  font-size: 38px;
   font-weight: 700;
   line-height: 1.1;
   color: var(--green);
   flex: none;
   min-width: 28px;
+}
+
+.sb-trust-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.sb-trust-icon {
+  flex: none;
+  color: var(--green);
+  margin-top: 2px;
+}
+
+.sb-bullet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 22px;
+  list-style: disc;
+}
+
+.sb-notfound-code {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--green);
 }
 
 .sb-divider-list > * {
@@ -1298,14 +1354,56 @@
   }
 
   .sb-home-hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
-    gap: 36px;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+    grid-template-areas:
+      "intro board"
+      "cta board";
+    gap: 22px 48px;
+    align-items: start;
+    margin-top: 16px;
+  }
+
+  .sb-home-intro {
+    align-self: end;
+    gap: 16px;
+  }
+
+  .sb-home-intro p {
+    font-size: 20px;
+    max-width: 460px;
+  }
+
+  .sb-home-cta {
+    align-self: start;
+    gap: 18px;
+  }
+
+  .sb-home-cta .sb-btn-main {
+    max-width: 360px;
+    min-height: 64px;
+  }
+
+  .sb-home-board .sb-plate {
+    padding: 22px;
+  }
+
+  .sb-home-board .sb-switch {
+    min-height: 164px;
+    padding: 16px 16px 12px;
+  }
+
+  .sb-home-board .sb-switch-name,
+  .sb-home-board .sb-price {
+    font-size: 20px;
+  }
+
+  .sb-home-step-num {
+    font-size: 44px;
   }
 
   .sb-home-steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 28px;
+    gap: 24px 36px;
   }
 
   .sb-jobbar {
