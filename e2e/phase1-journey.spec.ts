@@ -114,11 +114,12 @@ test.describe("Phase 1 End-to-End Customer & Demo Electrician Journey", () => {
         .fill("বসার ঘরের সিলিং ফ্যান ঘুরছে না");
       await customerPage.getByRole("button", { name: "ঠিকানা দিন" }).click();
 
-      // Location step: tap "আমার লোকেশন যোগ করুন", confirm address stays blank, then type area & address
+      // Location step: tap "আমার লোকেশন যোগ করুন", confirm GPS pin & auto-populated details, then type exact area & address
       await expect(customerPage).toHaveURL(/\/request\/location/);
       await customerPage.getByRole("button", { name: "আমার লোকেশন যোগ করুন" }).click();
       await expect(customerPage.getByText(/মানচিত্রে পিন যোগ করা হয়েছে/)).toBeVisible();
-      await expect(customerPage.getByLabel(/ঠিকানা/)).toHaveValue("");
+      await expect(customerPage.getByLabel(/এলাকা/)).not.toHaveValue("");
+      await expect(customerPage.getByLabel(/ঠিকানা/)).not.toHaveValue("");
 
       await customerPage.getByLabel(/এলাকা/).fill("ধানমন্ডি");
       await customerPage.getByLabel(/ঠিকানা/).fill("বাড়ি ১২, রোড ৫, ধানমন্ডি");

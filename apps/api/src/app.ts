@@ -17,6 +17,7 @@ import { createCatalogRouter } from "./routes/catalog.js";
 import { createElectricianWorkspaceRouter } from "./routes/electrician-workspace.js";
 import { createElectriciansRouter } from "./routes/electricians.js";
 import { createJobsRouter } from "./routes/jobs.js";
+import { createLocationRouter } from "./routes/location.js";
 import { createProfileRouter } from "./routes/profile.js";
 
 export interface AppDependencies {
@@ -69,8 +70,9 @@ export function createApp({
     res.status(dbOk ? 200 : 503).json(body);
   });
 
-  // Public catalog, active-job summary & electricians
+  // Public catalog, location lookup, active-job summary & electricians
   app.use("/api", createCatalogRouter({ pool, disableRateLimits }));
+  app.use("/api/location", createLocationRouter({ disableRateLimits }));
   app.use(
     "/api/electricians",
     createElectriciansRouter({ pool, disableRateLimits })

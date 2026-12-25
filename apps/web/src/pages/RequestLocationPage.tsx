@@ -14,6 +14,13 @@ import {
   useRequestDraft,
 } from "../context/RequestDraftContext";
 import { bn } from "../i18n/bn";
+import { apiFetch } from "../lib/api";
+
+interface ReverseLocationResponse {
+  area: string;
+  address: string;
+  landmark: string;
+}
 
 export function RequestLocationPage() {
   const { draft, updateDraft } = useRequestDraft();
@@ -38,12 +45,50 @@ export function RequestLocationPage() {
 
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocating(false);
-        updateDraft({
-          lat: Number(position.coords.latitude.toFixed(6)),
-          lng: Number(position.coords.longitude.toFixed(6)),
-        });
+      async (position) => {
+        const lat = Number(position.coords.latitude.toFixed(6));
+        const lng = Number(position.coords.longitude.toFixed(6));
+
+        // Save coordinates immediately so the map pin updates right away
+        updateDraft({ lat, lng });
+
+        try {
+          const details = await apiFetch<ReverseLocationResponse>(
+            `/api/location/reverse?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`
+          );
+
+          const patch: {
+            area?: string;
+            address?: string;
+            landmark?: string;
+          } = {};
+
+          const detectedArea = details.area?.trim().slice(0, 120) ?? "";
+          const detectedAddress = details.address?.trim().slice(0, 300) ?? "";
+          const detectedLandmark = details.landmark?.trim().slice(0, 200) ?? "";
+
+          if (detectedArea) {
+            patch.area = detectedArea;
+            setAreaError("");
+          }
+          if (detectedAddress) {
+            patch.address = detectedAddress;
+            setAddressError("");
+          }
+          if (detectedLandmark) {
+            patch.landmark = detectedLandmark;
+          }
+
+          if (Object.keys(patch).length > 0) {
+            updateDraft(patch);
+          } else {
+            setGpsMessage(bn.request.location.reverseGeocodeFailed);
+          }
+        } catch {
+          setGpsMessage(bn.request.location.reverseGeocodeFailed);
+        } finally {
+          setLocating(false);
+        }
       },
       (err) => {
         setLocating(false);
