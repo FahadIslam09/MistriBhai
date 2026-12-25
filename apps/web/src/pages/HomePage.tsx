@@ -156,9 +156,6 @@ export function HomePage() {
           >
             {bn.home.problemsTitle}
           </h2>
-          <p className="mt-1 text-sm text-[var(--ink-muted)] sm:text-base">
-            {bn.home.problemsSubtitle}
-          </p>
         </div>
 
         {loading && (

@@ -10,7 +10,7 @@
     "typecheck": "tsc -b --noEmit"
   },
   "dependencies": {
-    "@fontsource/hind-siliguri": "^5.2.5",
+    "@fontsource/noto-sans-bengali": "^5.2.5",
     "@mistribhai/shared": "workspace:*",
     "lucide-react": "^0.487.0",
     "maplibre-gl": "^5.2.0",

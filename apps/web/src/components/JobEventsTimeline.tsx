@@ -1,10 +1,10 @@
-import { Clock } from "lucide-react";
 import {
   formatBangladeshDateTime,
   formatTaka,
   type JobEventDto,
 } from "@mistribhai/shared";
 import { bn } from "../i18n/bn";
+import { Timeline } from "./ui";
 
 interface JobEventsTimelineProps {
   events: JobEventDto[];
@@ -51,7 +51,10 @@ function describeEvent(ev: JobEventDto): string {
     }
     case "payment_confirmed": {
       const amt = Number(details.amountTk ?? 0);
-      const methodKey = String(details.method ?? "cash") as "cash" | "bkash" | "nagad";
+      const methodKey = String(details.method ?? "cash") as
+        | "cash"
+        | "bkash"
+        | "nagad";
       const methodBn = bn.common[methodKey] ?? bn.common.cash;
       return bn.timelineEvents.payment_confirmed(formatTaka(amt), methodBn);
     }
@@ -63,31 +66,11 @@ function describeEvent(ev: JobEventDto): string {
 }
 
 export function JobEventsTimeline({ events }: JobEventsTimelineProps) {
-  if (events.length === 0) return null;
+  const entries = events.map((ev) => ({
+    id: ev.id,
+    text: describeEvent(ev),
+    time: formatBangladeshDateTime(ev.createdAt),
+  }));
 
-  return (
-    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-      <h2 className="flex items-center gap-2 text-base font-bold text-[var(--ink-primary)]">
-        <Clock className="h-5 w-5 text-[var(--brand-primary)]" aria-hidden="true" />
-        <span>{bn.timelineEvents.heading}</span>
-      </h2>
-
-      <ol className="mt-4 space-y-3 border-l-2 border-[var(--border-subtle)] pl-4">
-        {events.map((ev) => (
-          <li key={ev.id} className="relative">
-            <span
-              className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-[var(--brand-primary)]"
-              aria-hidden="true"
-            />
-            <p className="text-sm font-medium text-[var(--ink-primary)]">
-              {describeEvent(ev)}
-            </p>
-            <p className="text-xs text-[var(--ink-muted)]">
-              {formatBangladeshDateTime(ev.createdAt)}
-            </p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
+  return <Timeline title={bn.timelineEvents.heading} entries={entries} />;
 }

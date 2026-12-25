@@ -257,7 +257,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@fontsource/hind-siliguri':
+      '@fontsource/noto-sans-bengali':
         specifier: ^5.2.5
         version: 5.3.1
       '@mistribhai/shared':
@@ -796,8 +796,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/hind-siliguri@5.3.1':
-    resolution: {integrity: sha512-Y8NnJ/D6AYcskDVc8piwhZfWwFRCyZ3hz5urOX1KuaJrbEPzxKZQrEezvSRdlq4W95OZF1n1AFewruRH76Fv+A==}
+  '@fontsource/noto-sans-bengali@5.3.1':
+    resolution: {integrity: sha512-9KoQXdtIILSdY0nj3aGKQm7cA+u63uQWyvDmNt7Ce75B1jszNlW3e4xmu8SHe07cJ2SqqYV0ZCN8GtsZJ4Lgow==}
 
   '@img/sharp-darwin-arm64@0.33.5':
     resolution: {integrity: sha512-UT4p+iz/2H4twwAoLCqfA9UH5pI6DggwKEGuaPy7nCVQ8ZsiY5PIcrRvD1DzuY3qYL07NtIQcWnBSY/heikIFQ==}
@@ -2848,7 +2848,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource/hind-siliguri@5.3.1': {}
+  '@fontsource/noto-sans-bengali@5.3.1': {}
 
   '@img/sharp-darwin-arm64@0.33.5':
     optionalDependencies:

@@ -1,50 +1,7 @@
-@import "@fontsource/hind-siliguri/400.css";
-@import "@fontsource/hind-siliguri/500.css";
-@import "@fontsource/hind-siliguri/600.css";
-@import "@fontsource/hind-siliguri/700.css";
+@import "@fontsource/noto-sans-bengali/400.css";
+@import "@fontsource/noto-sans-bengali/500.css";
+@import "@fontsource/noto-sans-bengali/600.css";
+@import "@fontsource/noto-sans-bengali/700.css";
 @import "tailwindcss";
-
-:root {
-  --bg-canvas: #f7f9fa;
-  --bg-surface: #ffffff;
-  --bg-subtle: #edf3f5;
-  --border-subtle: #d6e0e6;
-  --ink-primary: #12212e;
-  --ink-muted: #4b5e6d;
-  --brand-primary: #0b5d4b;
-  --brand-primary-hover: #084739;
-  --brand-tint: #e7f5f0;
-  --amber-accent: #d97706;
-  --amber-tint: #fef3c7;
-  --amber-ink: #78350f;
-  --danger: #b91c1c;
-  --danger-tint: #fef2f2;
-}
-
-@layer base {
-  html {
-    font-family: "Hind Siliguri", system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-canvas);
-    color: var(--ink-primary);
-    -webkit-font-smoothing: antialiased;
-  }
-
-  body {
-    margin: 0;
-    line-height: 1.65;
-    min-height: 100vh;
-  }
-
-  a:focus-visible,
-  button:focus-visible,
-  input:focus-visible,
-  textarea:focus-visible,
-  select:focus-visible {
-    outline: 3px solid var(--brand-primary);
-    outline-offset: 2px;
-  }
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
+@import "./styles/tokens.css";
+@import "./styles/switchboard.css";

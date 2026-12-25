@@ -42,9 +42,10 @@ export const bn = {
     networkError: "সার্ভারের সাথে সংযোগ করা যাচ্ছে না। অনুগ্রহ করে আবার চেষ্টা করুন।",
     showPassword: "দেখুন",
     hidePassword: "লুকান",
-    decidedAfterInspection: "পরীক্ষার পর নির্ধারিত",
+    decidedAfterInspection: "দেখার পর দাম",
     optional: "ঐচ্ছিক",
     required: "বাধ্যতামূলক",
+    closeDialog: "বন্ধ করুন",
   },
   reviewTags: {
     on_time: "সময়মতো এসেছেন",
@@ -54,28 +55,28 @@ export const bn = {
   home: {
     headline: "বাসার বিদ্যুৎ সমস্যায় যাচাইকৃত ইলেকট্রিশিয়ান ডাকুন",
     subtitle:
-      "সমস্যা ও ঠিকানা জানান। ইলেকট্রিশিয়ান এসে পরীক্ষা করে দাম পাঠাবেন — আপনি অনুমোদন করলে তবেই কাজ শুরু হবে।",
+      "ইলেকট্রিশিয়ান এসে দেখে দাম জানাবেন। আপনি রাজি হলে তবেই কাজ শুরু।",
     primaryCta: "ইলেকট্রিশিয়ান খুঁজুন",
+    visitFeeShortNote: "দাম অনুমোদন করলে লাগবে না",
     activeJobBannerPrefix: "আপনার একটি চলমান কাজ আছে:",
     activeJobBannerAction: "কাজের অবস্থা দেখুন",
-    problemsTitle: "কী ধরনের সমস্যা হয়েছে?",
-    problemsSubtitle: "যেকোনো একটি বেছে নিয়ে সরাসরি অনুরোধ শুরু করুন।",
+    problemsTitle: "কী সমস্যা হয়েছে?",
     howItWorksTitle: "কীভাবে কাজ করে",
     steps: [
       {
         num: "১",
         title: "সমস্যা ও ঠিকানা জানান",
-        desc: "ফ্যান, লাইট, সুইচ বা ওয়্যারিং — যে সমস্যা হয়েছে তা বেছে নিয়ে আপনার ঠিকানা দিন।",
+        desc: "সমস্যা বেছে নিয়ে আপনার ঠিকানা দিন।",
       },
       {
         num: "২",
-        title: "পরীক্ষার পর দাম অনুমোদন করুন",
-        desc: "ইলেকট্রিশিয়ান এসে শুরুর কোড দিয়ে সমস্যা দেখবেন এবং মজুরি ও মালামালের দাম পাঠাবেন। আপনি রাজি হলেই কাজ শুরু হবে।",
+        title: "দাম দেখে অনুমোদন করুন",
+        desc: "আপনার অনুমোদন ছাড়া কাজ শুরু হয় না।",
       },
       {
         num: "৩",
-        title: "শেষের কোড দিয়ে সরাসরি পেমেন্ট করুন",
-        desc: "কাজ ভালোভাবে বুঝে নিয়ে শেষের কোড দিন এবং নগদ, বিকাশ বা নগদ (মোবাইল)-এ সরাসরি পেমেন্ট করুন।",
+        title: "কাজ বুঝে পেমেন্ট করুন",
+        desc: "শেষের কোড দিন, তারপর সরাসরি টাকা দিন।",
       },
     ],
     trustTitle: "কেন নিশ্চিন্ত থাকবেন",
@@ -227,12 +228,14 @@ export const bn = {
     },
   },
   job: {
-    jobNumberLabel: (numBn: string) => `কাজ #${numBn}`,
+    jobNumberLabel: (numBn: string) => `কাজ নং ${numBn}`,
+    jobNumberShort: (numBn: string) => `নং ${numBn}`,
+    priceWaitingProgress: "আপনার অনুমোদনের অপেক্ষা",
     remainingTime: "বাকি সময়",
     requestSummaryTitle: "অনুরোধের বিবরণ",
     callElectrician: "কল করুন",
     startCodeTitle: "শুরুর কোড",
-    startCodeHint: "ইলেকট্রিশিয়ান বাসায় পৌঁছানোর পর তাঁকে এই কোডটি বলুন।",
+    startCodeHint: "ইলেকট্রিশিয়ান বাসায় পৌঁছালে তাঁকে এই কোডটি বলুন।",
     finishCodeTitle: "শেষের কোড",
     codeLockedWarning:
       "৫ বার ভুল কোড দেওয়ার কারণে এই কোডটি বন্ধ হয়ে গেছে। নিচে ট্যাপ করে নতুন কোড নিন।",
@@ -241,7 +244,7 @@ export const bn = {
     inspectingTitle: "ইলেকট্রিশিয়ান সমস্যা পরীক্ষা করছেন",
     inspectingDesc:
       "সমস্যা দেখে তিনি কাজের মজুরি ও মালামালের দাম পাঠাবেন। আপনি অনুমোদন করলেই কাজ শুরু হবে।",
-    endVisitButton: "ভিজিট শেষ করুন",
+    endVisitButton: "শুধু ভিজিট ফি দিয়ে শেষ করুন",
     endVisitConfirmTitle: "ভিজিট শেষ করতে চান?",
     endVisitConfirmDesc: (feeFormatted: string) =>
       `এখন ভিজিট শেষ করলে কাজ করা হবে না এবং শুধু ভিজিট ফি (${feeFormatted}) দিতে হবে।`,
@@ -256,7 +259,7 @@ export const bn = {
     rejectQuoteConfirmDesc:
       "দাম প্রত্যাখ্যান করলে ইলেকট্রিশিয়ান নতুন করে আবার দাম পাঠাতে পারবেন।",
     approvedPriceTitle: "অনুমোদিত দাম",
-    cancelJobButton: "অনুরোধ বাতিল করুন",
+    cancelJobButton: "বাতিল করুন",
     cancelConfirmTitle: "কাজটি বাতিল করতে চান?",
     cancelConfirmDesc: "বাতিল করলে এই অনুরোধটি বন্ধ হয়ে যাবে।",
     expiredTitle: "ইলেকট্রিশিয়ানের সাড়া পাওয়া যায়নি",
@@ -273,7 +276,7 @@ export const bn = {
   },
   payment: {
     title: "বিল ও পেমেন্ট",
-    visitFeeWaived: "৳০ (মওকুফ)",
+    visitFeeWaived: "মওকুফ",
     chooseMethodLabel: "পেমেন্টের মাধ্যম দেখুন",
     cashInstruction: (amount: string) =>
       `ইলেকট্রিশিয়ানকে সরাসরি ${amount} নগদ প্রদান করুন। তিনি পেমেন্ট নিশ্চিত করলে রসিদ তৈরি হবে।`,

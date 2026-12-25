@@ -1,0 +1,42 @@
+/* MistriBhai Concept A ("Switchboard") — Single Source of Colour Tokens */
+:root {
+  /* surfaces */
+  --wall: #dfe6e9;
+  --plate: #ffffff;
+  --plate-edge: #bac7cd;
+  --face: #f4f7f8;
+  --face-edge: #c3ced4;
+  --face-shade: #dce4e8;
+
+  /* text */
+  --ink: #10202b;
+  --ink-soft: #40525e;
+  --on-solid: #ffffff;
+
+  /* brand */
+  --green: #0b5d4b;
+  --green-hover: #094c3d;
+  --green-deep: #063a2e;
+  --green-face: #d9ebe5;
+  --green-shade: #b3d3c8;
+
+  /* status */
+  --red: #a3190f;
+  --red-deep: #6b0f08;
+  --red-face: #fbe6e3;
+  --red-shade: #efc1bb;
+  --amber-ink: #5a3a00;
+  --amber-face: #fff0cc;
+  --amber-edge: #d9a441;
+  --star: #b86e00;
+
+  /* small parts */
+  --lamp: #e8461e;
+  --lamp-off: #c9d3d8;
+  --field-edge: #6f828d;
+  --placeholder: #5f717c;
+  --screw-bg: #cbd5da;
+  --screw-edge: #9faeb6;
+  --disabled-edge: #a9b7be;
+  --backdrop: rgba(16, 32, 43, 0.56);
+}
