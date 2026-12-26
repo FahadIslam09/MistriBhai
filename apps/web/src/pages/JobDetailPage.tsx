@@ -30,6 +30,7 @@ import {
   Countdown,
   ElectricianSummary,
   ErrorPlate,
+  Field,
   LoadingPlate,
   Notice,
   PhoneNumber,
@@ -68,6 +69,7 @@ export function JobDetailPage() {
 
   // Confirmation dialog states (A6: ask before cancelling job or rejecting quote)
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
   const [confirmRejectQuoteId, setConfirmRejectQuoteId] = useState<string | null>(
     null
   );
@@ -604,6 +606,15 @@ export function JobDetailPage() {
         <Plate className="sb-stack">
           <h2 className="sb-t-section">{bn.job.cancelledTitle}</h2>
           <p className="sb-soft">{bn.job.cancelledDesc}</p>
+          <Bill
+            facts
+            rows={[
+              {
+                label: bn.job.cancelReasonLabel,
+                value: job.cancelReason?.trim() || bn.job.cancelReasonDefault,
+              },
+            ]}
+          />
           <Button
             variant="main"
             icon={<RotateCcw size={21} aria-hidden="true" />}
@@ -646,12 +657,29 @@ export function JobDetailPage() {
         description={bn.job.cancelConfirmDesc}
         confirmLabel={bn.job.cancelJobButton}
         busy={busyAction === "cancel"}
-        onClose={() => setConfirmCancelOpen(false)}
-        onConfirm={async () => {
-          await runAction("cancel", `/api/jobs/${job.id}/cancel`, {});
+        onClose={() => {
           setConfirmCancelOpen(false);
+          setCancelReason("");
         }}
-      />
+        onConfirm={async () => {
+          await runAction("cancel", `/api/jobs/${job.id}/cancel`, {
+            reason: cancelReason.trim(),
+          });
+          setConfirmCancelOpen(false);
+          setCancelReason("");
+        }}
+      >
+        <Field
+          id="cancel-reason"
+          label={`${bn.job.cancelReasonLabel} (${bn.common.optional})`}
+          placeholder={bn.job.cancelReasonPlaceholder}
+          multiline
+          rows={2}
+          maxLength={300}
+          value={cancelReason}
+          onChange={(e) => setCancelReason(e.target.value)}
+        />
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={confirmRejectQuoteId !== null}

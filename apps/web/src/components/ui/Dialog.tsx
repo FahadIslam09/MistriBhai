@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { bn } from "../../i18n/bn";
 import { Button } from "./Button";
@@ -11,6 +11,7 @@ interface DialogProps {
   cancelLabel?: string;
   danger?: boolean;
   busy?: boolean;
+  children?: ReactNode;
   onConfirm: () => void;
   onClose: () => void;
 }
@@ -26,6 +27,7 @@ export function Dialog({
   cancelLabel = bn.common.back,
   danger = true,
   busy = false,
+  children,
   onConfirm,
   onClose,
 }: DialogProps) {
@@ -119,6 +121,8 @@ export function Dialog({
         </div>
 
         <p className="sb-soft">{description}</p>
+
+        {children}
 
         {/* On phones confirm button is above "পেছনে যান"; on wide screens side-by-side */}
         <div className="sb-dialog-actions sb-dialog-actions-row">

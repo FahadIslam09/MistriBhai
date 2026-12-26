@@ -270,6 +270,10 @@ export const bn = {
     cancelJobButton: "বাতিল করুন",
     cancelConfirmTitle: "কাজটি বাতিল করতে চান?",
     cancelConfirmDesc: "বাতিল করলে এই অনুরোধটি বন্ধ হয়ে যাবে।",
+    cancelReasonLabel: "বাতিলের কারণ",
+    cancelReasonPlaceholder:
+      "যেমন: সমস্যা নিজেই ঠিক হয়ে গেছে, এখন প্রয়োজন নেই",
+    cancelReasonDefault: "গ্রাহক নিজেই অনুরোধটি বাতিল করেছেন।",
     expiredTitle: "ইলেকট্রিশিয়ানের সাড়া পাওয়া যায়নি",
     expiredDesc:
       "নির্ধারিত সময়ের মধ্যে ইলেকট্রিশিয়ান অনুরোধ গ্রহণ করতে পারেননি অথবা অনুরোধটি গ্রহণ করা হয়নি।",

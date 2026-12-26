@@ -21,8 +21,13 @@ function describeEvent(ev: JobEventDto): string {
       return bn.timelineEvents.offer_declined;
     case "job_expired":
       return bn.timelineEvents.job_expired;
-    case "job_cancelled":
-      return bn.timelineEvents.job_cancelled;
+    case "job_cancelled": {
+      const reason =
+        typeof details.reason === "string" ? details.reason.trim() : "";
+      return reason
+        ? `${bn.timelineEvents.job_cancelled} (${reason})`
+        : bn.timelineEvents.job_cancelled;
+    }
     case "job_arrived":
       return bn.timelineEvents.job_arrived;
     case "start_code_regenerated":
