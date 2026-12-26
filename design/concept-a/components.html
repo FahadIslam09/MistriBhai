@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept A component sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* surfaces */
+  --wall: #DFE6E9;        /* page background */
+  --plate: #FFFFFF;       /* every card */
+  --plate-edge: #BAC7CD;  /* card border, dividers */
+  --face: #F4F7F8;        /* switch face, code cell, quiet box */
+  --face-edge: #C3CED4;
+  --face-shade: #DCE4E8;  /* 5px inner shade of a switch */
+  /* text */
+  --ink: #10202B;
+  --ink-soft: #40525E;
+  /* brand */
+  --green: #0B5D4B;
+  --green-hover: #094C3D;
+  --green-deep: #063A2E;  /* 4px bottom edge of the main button */
+  --green-face: #D9EBE5;  /* "on" face */
+  --green-shade: #B3D3C8;
+  /* status */
+  --red: #A3190F;
+  --red-deep: #6B0F08;
+  --red-face: #FBE6E3;
+  --amber-ink: #5A3A00;
+  --amber-face: #FFF0CC;
+  --amber-edge: #D9A441;
+  --star: #B86E00;
+  /* small parts */
+  --lamp: #E8461E;
+  --lamp-off: #C9D3D8;
+  --field-edge: #6F828D;
+  --placeholder: #5F717C;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--wall); color: var(--ink); font-family: "Noto Sans Bengali", "Nirmala UI", sans-serif; font-size: 17px; line-height: 1.55; }
+h1, h2, h3, p, dl, dd, ol, figure { margin: 0; padding: 0; }
+ol { list-style: none; }
+button, input, textarea { font: inherit; color: inherit; }
+a { color: var(--green); }
+strong { font-weight: 600; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.soft { color: var(--ink-soft); }
+.small { font-size: 16px; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.pair.long { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; }
+
+/* text */
+.t-page { font-size: 26px; font-weight: 700; line-height: 1.4; text-wrap: balance; }
+.t-section { font-size: 20px; font-weight: 700; line-height: 1.4; }
+.t-item { font-size: 18px; font-weight: 700; line-height: 1.4; }
+
+/* numbers */
+.price { display: inline-flex; align-items: baseline; gap: 0.16em; white-space: nowrap; font-size: 18px; font-weight: 600; line-height: 1.25; }
+.price .tk { font-size: 0.72em; font-weight: 500; }
+.price.fee { font-size: 23px; font-weight: 700; }
+.price.bill { font-size: 28px; }
+.price.total { font-size: 60px; font-weight: 700; color: var(--green); }
+.price.total.long { font-size: 42px; }
+.phone { display: inline-flex; gap: 0.35em; white-space: nowrap; font-size: 20px; font-weight: 600; }
+.btn .phone { font-size: 18px; color: var(--ink); }
+.nowrap { white-space: nowrap; }
+.countdown { font-size: 56px; font-weight: 700; line-height: 1.2; color: var(--green); }
+
+/* plate */
+.plate { background: var(--plate); border: 1px solid var(--plate-edge); border-bottom-width: 4px; border-radius: 16px; padding: 16px 18px; }
+.plate.current { border-color: var(--green); }
+.plate-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.screw { width: 10px; height: 10px; border-radius: 50%; background: #CBD5DA; border: 1px solid #9FAEB6; }
+
+/* buttons */
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 8px 12px; border-radius: 12px; text-align: center; text-decoration: none; cursor: pointer; }
+.btn.main { min-height: 58px; border: 0; border-bottom: 4px solid var(--green-deep); background: var(--green); color: #FFFFFF; font-size: 20px; font-weight: 700; }
+.btn.main:hover { background: var(--green-hover); }
+.btn.main:active { border-bottom-width: 1px; margin-top: 3px; min-height: 55px; }
+.btn.outline { min-height: 54px; border: 2px solid var(--green); background: var(--plate); color: var(--green); font-size: 20px; font-weight: 700; }
+.btn.quiet { min-height: 52px; border: 1px solid var(--plate-edge); background: var(--plate); color: var(--ink); font-size: 18px; font-weight: 600; }
+.btn.danger { min-height: 54px; border: 1px solid var(--red); background: var(--plate); color: var(--red); font-size: 18px; font-weight: 600; }
+.btn.danger-main { min-height: 58px; border: 0; border-bottom: 4px solid var(--red-deep); background: var(--red); color: #FFFFFF; font-size: 20px; font-weight: 700; }
+.btn:disabled { background: var(--face-edge); border-color: #A9B7BE; color: var(--ink-soft); cursor: not-allowed; }
+.link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--green); font-weight: 600; text-underline-offset: 4px; background: none; border: 0; padding: 0; text-decoration: underline; }
+
+/* switch tile and small switch */
+.switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.switch { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 128px; padding: 12px 12px 9px; border-radius: 9px; border: 1px solid var(--face-edge); background: var(--face); box-shadow: inset 0 -5px 0 var(--face-shade); text-align: left; cursor: pointer; }
+.switch-top { display: flex; justify-content: space-between; align-items: flex-start; color: var(--green); }
+.switch-name { display: block; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.switch-note { display: block; font-size: 16px; line-height: 1.4; color: var(--ink-soft); }
+.lamp { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lamp-off); }
+.on > .lamp, .on .switch-top .lamp { background: var(--lamp); }
+.switch.on, .choice.on { background: var(--green-face); border-color: var(--green); box-shadow: inset 0 5px 0 var(--green-shade); }
+.choice { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--face-edge); background: var(--face); box-shadow: inset 0 -4px 0 var(--face-shade); font-size: 18px; font-weight: 600; line-height: 1.35; cursor: pointer; }
+.choice.on { box-shadow: inset 0 4px 0 var(--green-shade); color: var(--green); }
+.choice.on.warn { background: var(--red-face); border-color: var(--red); color: var(--red); box-shadow: inset 0 4px 0 #EFC1BB; }
+.skeleton { min-height: 128px; border-radius: 9px; background: var(--face); border: 1px solid var(--face-edge); }
+
+/* form field */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label, .label { font-size: 17px; font-weight: 600; }
+.control { position: relative; display: flex; }
+.control input, .control textarea { width: 100%; min-height: 56px; padding: 10px 14px; border-radius: 9px; border: 1px solid var(--field-edge); background: var(--plate); font-size: 18px; }
+.control textarea { min-height: 104px; }
+.control input::placeholder, .control textarea::placeholder { color: var(--placeholder); opacity: 1; }
+.control input:focus, .control textarea:focus { border-color: var(--green); outline: 3px solid var(--green); outline-offset: 0; }
+.bad .control input { border: 2px solid var(--red); }
+.hint { font-size: 16px; color: var(--ink-soft); }
+.error { display: flex; gap: 7px; font-size: 16px; font-weight: 600; color: var(--red); }
+.error .ic { margin-top: 3px; }
+.reveal { position: absolute; right: 6px; top: 6px; bottom: 6px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 7px; background: var(--face); font-size: 16px; font-weight: 600; }
+.control input[type=password] { padding-right: 104px; }
+.control input.digits { min-height: 76px; text-align: center; font-size: 36px; font-weight: 700; letter-spacing: 0.3em; padding-left: calc(14px + 0.3em); }
+.control input.money { padding-left: 40px; font-size: 24px; font-weight: 600; }
+.tk-prefix { position: absolute; left: 14px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 18px; color: var(--ink-soft); }
+
+/* bill */
+.bill-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 14px; padding: 12px 0; border-bottom: 1px solid var(--plate-edge); }
+.bill-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.bill-row:first-child { padding-top: 0; }
+.bill-row dt { font-size: 20px; color: var(--ink-soft); }
+.bill-row dd { margin-left: auto; text-align: right; font-weight: 600; font-size: 18px; }
+.bill-row.total dt { font-size: 24px; font-weight: 700; color: var(--ink); }
+.facts .bill-row { padding: 10px 0; }
+.facts dt { font-size: 17px; }
+
+/* code */
+.code { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.code span { height: 116px; padding-top: 8px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--face-edge); background: var(--face); box-shadow: inset 0 -5px 0 var(--face-shade); font-size: 76px; font-weight: 700; line-height: 1; }
+
+.code.six { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.code.six span { height: 72px; padding-top: 5px; font-size: 40px; }
+
+/* progress */
+.progress { display: flex; flex-direction: column; gap: 9px; }
+.progress p { font-size: 18px; }
+.breakers { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 7px; }
+.breakers li { height: 40px; padding: 5px; display: flex; align-items: flex-end; border-radius: 7px; border: 1px solid var(--plate-edge); background: var(--plate); }
+.breakers li.on { align-items: flex-start; border-color: var(--green); }
+.lever { width: 100%; height: 15px; border-radius: 4px; background: var(--face-edge); }
+.on .lever { background: var(--green); }
+
+/* badge and notice */
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--plate-edge); background: var(--face); font-size: 16px; font-weight: 600; line-height: 1.5; }
+.badge.good { background: var(--green-face); border-color: var(--green-shade); color: var(--green); }
+.badge.warn, .notice.warn { background: var(--amber-face); border-color: var(--amber-edge); color: var(--amber-ink); }
+.badge.bad, .notice.bad { background: var(--red-face); border-color: var(--red); color: var(--red); }
+.notice { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--green-shade); background: var(--green-face); color: var(--green); font-weight: 600; }
+.notice .ic { margin-top: 2px; }
+
+/* people, stars, timeline */
+.person { display: flex; gap: 14px; align-items: center; }
+.person > div { min-width: 0; }
+.face { width: 66px; height: 66px; border-radius: 10px; background: var(--green-face); flex: none; }
+.face.big { width: 92px; height: 92px; }
+.name { font-size: 21px; font-weight: 700; line-height: 1.35; }
+.verified { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--green); }
+.stars { display: inline-flex; align-items: center; gap: 3px; }
+.stars strong { margin: 0 6px; font-size: 18px; }
+.star { color: var(--field-edge); }
+.star.full { color: var(--star); fill: var(--star); }
+.star-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.star-pick button { min-height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--face-edge); background: var(--face); box-shadow: inset 0 -4px 0 var(--face-shade); }
+.timeline { display: flex; flex-direction: column; gap: 14px; margin-left: 5px; padding-left: 20px; border-left: 2px solid var(--plate-edge); }
+.timeline li { position: relative; }
+.timeline li::before { content: ""; position: absolute; left: -27px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--green); }
+
+/* page frame */
+.top { max-width: 1160px; margin: 0 auto; padding: 14px 20px 6px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 23px; font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.logo-mark { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; background: var(--green); color: #FFFFFF; }
+.menu-btn { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 9px; border: 1px solid var(--plate-edge); background: var(--plate); }
+.nav { display: none; align-items: center; gap: 20px; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.nav a { color: var(--ink); text-decoration: none; padding: 10px 0; border-bottom: 3px solid transparent; }
+.nav a[aria-current] { color: var(--green); border-color: var(--green); }
+.nav a.join { padding: 9px 16px; border: 1px solid var(--plate-edge); border-radius: 10px; background: var(--plate); }
+.menu a { display: flex; align-items: center; gap: 12px; min-height: 54px; font-size: 18px; font-weight: 600; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--plate-edge); }
+.menu a:last-child { border-bottom: 0; }
+.menu a[aria-current] { color: var(--green); }
+.foot { border-top: 1px solid var(--plate-edge); padding-top: 14px; font-size: 16px; color: var(--ink-soft); }
+.jobbar { display: flex; flex-direction: column; gap: 12px; }
+.shade { padding: 28px 16px; border-radius: 16px; background: #5B6970; }
+.map { height: 220px; border-radius: 9px; border: 1px solid var(--field-edge); background: var(--face); display: flex; align-items: flex-end; justify-content: space-between; padding: 10px; }
+.photo-pick { min-height: 76px; border: 2px dashed var(--field-edge); border-radius: 9px; background: var(--face); display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; font-size: 18px; font-weight: 600; color: var(--green); }
+
+@media (max-width: 379px) { .switch { padding-left: 10px; padding-right: 8px; } .code { gap: 8px; } .btn.main, .btn.outline, .btn.danger-main { font-size: 18px; } }
+@media (min-width: 1024px) {
+  body { font-size: 18px; }
+  .t-page { font-size: 32px; } .t-section { font-size: 24px; }
+  .nav { display: flex; } .menu-btn { display: none; }
+  .logo { font-size: 27px; } .logo-mark { width: 44px; height: 44px; }
+}
+
+/* only for this sheet */
+.sheet { max-width: 1160px; margin: 0 auto; padding: 24px 20px 60px; }
+.group { margin-top: 44px; }
+.group > h2 { font-size: 24px; font-weight: 700; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+.examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 28px 32px; margin-top: 18px; align-items: start; }
+.wide { grid-column: 1 / -1; }
+figcaption { font-size: 16px; color: var(--ink-soft); margin-bottom: 8px; }
+.swatch { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.swatch i { width: 44px; height: 32px; border-radius: 6px; border: 1px solid var(--field-edge); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+<symbol id="arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+<symbol id="arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="cable" viewBox="0 0 24 24"><path d="M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1"/><path d="M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9"/><path d="M21 21v-2h-4"/><path d="M3 5h4V3"/><path d="M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+<symbol id="circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+<symbol id="clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="fan" viewBox="0 0 24 24"><path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z"/><path d="M12 12v.01"/></symbol>
+<symbol id="house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+<symbol id="log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+<symbol id="refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+<symbol id="shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+<symbol id="triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="user-check" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></symbol>
+<symbol id="wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+<symbol id="zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+</svg>
+<header class="top"><a class="logo" href="#"><span class="logo-mark"><svg class="ic" width="21" height="21" aria-hidden="true"><use href="#zap"/></svg></span>মিস্ত্রিভাই</a><nav class="nav" aria-label="প্রধান নেভিগেশন"><a href="#" aria-current="page">হোম</a><a href="#">ইলেকট্রিশিয়ান খুঁজুন</a><a href="#">সাহায্য ও নিয়ম</a><a href="#">আমার কাজসমূহ</a><a href="#">প্রোফাইল</a><a class="join" href="#">লগ আউট</a></nav><button type="button" class="menu-btn" aria-label="মেনু খুলুন"><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#menu"/></svg></button></header>
+<main class="sheet"><h1 class="t-page">Concept A component sheet</h1>
+<section class="group" aria-labelledby="s1"><h2 id="s1">1. Colours</h2><div class="examples"><figure class="wide"><figcaption>Use these names. No other colour is allowed.</figcaption><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px"><span class="swatch"><i style="background: #DFE6E9"></i>wall</span><span class="swatch"><i style="background: #FFFFFF"></i>plate</span><span class="swatch"><i style="background: #BAC7CD"></i>plate-edge</span><span class="swatch"><i style="background: #F4F7F8"></i>face</span><span class="swatch"><i style="background: #10202B"></i>ink</span><span class="swatch"><i style="background: #40525E"></i>ink-soft</span><span class="swatch"><i style="background: #0B5D4B"></i>green</span><span class="swatch"><i style="background: #063A2E"></i>green-deep</span><span class="swatch"><i style="background: #D9EBE5"></i>green-face</span><span class="swatch"><i style="background: #A3190F"></i>red</span><span class="swatch"><i style="background: #FBE6E3"></i>red-face</span><span class="swatch"><i style="background: #5A3A00"></i>amber-ink</span><span class="swatch"><i style="background: #FFF0CC"></i>amber-face</span><span class="swatch"><i style="background: #B86E00"></i>star</span><span class="swatch"><i style="background: #E8461E"></i>lamp</span><span class="swatch"><i style="background: #6F828D"></i>field-edge</span></div></figure></div></section>
+<section class="group" aria-labelledby="s2"><h2 id="s2">2. Text and numbers</h2><div class="examples"><figure><figcaption>Text sizes</figcaption><div class="stack"><p class="t-page">আপনার ঠিকানা দিন</p><p class="t-section">সমস্যার বিবরণ</p><p class="t-item">রহিম উদ্দিন</p><p>ইলেকট্রিশিয়ান এসে দেখে দাম জানাবেন।</p><p class="small soft">২৫ ডিসেম্বর ২০২৬, বিকাল ৪:৩০</p></div></figure><figure><figcaption>Prices: list, range, visit fee, bill row</figcaption><div class="stack"><span class="price "><span class="tk">৳</span><span>১,৫০০</span></span><span class="price "><span class="tk">৳</span><span>২০০ – ৬০০</span></span><p class="wrap"><strong>ভিজিট ফি</strong><span class="price fee"><span class="tk">৳</span><span>১৫০</span></span><span class="small soft">দাম অনুমোদন করলে লাগবে না</span></p><span class="price bill"><span class="tk">৳</span><span>৫০০</span></span></div></figure><figure><figcaption>Total, long total, phone, countdown</figcaption><div class="stack"><span class="price total"><span class="tk">৳</span><span>৮০০</span></span><span class="price total long"><span class="tk">৳</span><span>২,০০০,০০০</span></span><span class="phone"><span>01XXX</span><span>XXXXXX</span></span><span class="countdown">০৪:৩৯</span></div></figure></div></section>
+<section class="group" aria-labelledby="s3"><h2 id="s3">3. Buttons</h2><div class="examples"><figure><figcaption>Main (one per screen)</figcaption><div class="stack"><button type="button" class="btn main"><svg class="ic" width="23" height="23" aria-hidden="true"><use href="#search"/></svg>ইলেকট্রিশিয়ান খুঁজুন</button><button type="button" class="btn main"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#refresh-cw"/></svg>অনুরোধ পাঠানো হচ্ছে...</button><button type="button" class="btn main" disabled><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#send"/></svg>অনুরোধ পাঠান</button></div></figure><figure><figcaption>Outline, quiet, text link</figcaption><div class="stack"><button type="button" class="btn outline"><svg class="ic" width="21" height="21" aria-hidden="true"><use href="#phone"/></svg>কল করুন</button><button type="button" class="btn quiet"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#arrow-left"/></svg>পেছনে যান</button><a class="link" href="#"><svg class="ic" width="19" height="19" aria-hidden="true"><use href="#pencil"/></svg>পরিবর্তন করুন</a></div></figure><figure><figcaption>Danger outline, danger main (dialog only)</figcaption><div class="stack"><button type="button" class="btn danger">দাম প্রত্যাখ্যান করুন</button><button type="button" class="btn danger-main">বাতিল করুন</button></div></figure></div></section>
+<section class="group" aria-labelledby="s4"><h2 id="s4">4. Switches</h2><div class="examples"><figure><figcaption>Problem switches on a plate (first one is on)</figcaption><div class="plate" style="padding: 14px"><h3 class="plate-title t-section"><span class="screw"></span>কী সমস্যা হয়েছে?<span class="screw"></span></h3><div class="switches"><button type="button" class="switch on" aria-pressed="true"><span class="switch-top"><svg class="ic" width="28" height="28" aria-hidden="true"><use href="#fan"/></svg><span class="lamp"></span></span><span><span class="switch-name">ফ্যানের সমস্যা</span><span class="price "><span class="tk">৳</span><span>২০০ – ৬০০</span></span></span></button><button type="button" class="switch" aria-pressed="false"><span class="switch-top"><svg class="ic" width="28" height="28" aria-hidden="true"><use href="#lightbulb"/></svg><span class="lamp"></span></span><span><span class="switch-name">লাইট বা সুইচ</span><span class="price "><span class="tk">৳</span><span>১৫০ – ৫০০</span></span></span></button><button type="button" class="switch" aria-pressed="false"><span class="switch-top"><svg class="ic" width="28" height="28" aria-hidden="true"><use href="#cable"/></svg><span class="lamp"></span></span><span><span class="switch-name">ওয়্যারিং</span><span class="price "><span class="tk">৳</span><span>৫০০ – ৩,০০০</span></span></span></button><button type="button" class="switch" aria-pressed="false"><span class="switch-top"><svg class="ic" width="28" height="28" aria-hidden="true"><use href="#wrench"/></svg><span class="lamp"></span></span><span><span class="switch-name">অন্যান্য</span><span class="switch-note">দেখার পর দাম</span></span></button></div></div></figure><figure><figcaption>Small switches: yes/no, payment, filter, review tags</figcaption><div class="stack"><div class="pair"><button type="button" class="choice on warn" aria-pressed="true"><span class="lamp"></span>হ্যাঁ</button><button type="button" class="choice " aria-pressed="false"><span class="lamp"></span>না</button></div><div class="wrap"><button type="button" class="choice on " aria-pressed="true"><span class="lamp"></span>নগদ</button><button type="button" class="choice " aria-pressed="false"><span class="lamp"></span>বিকাশ</button><button type="button" class="choice " aria-pressed="false"><span class="lamp"></span>নগদ (মোবাইল)</button></div><div class="wrap"><button type="button" class="choice on " aria-pressed="true"><span class="lamp"></span>সব</button><button type="button" class="choice " aria-pressed="false"><span class="lamp"></span>সম্পন্ন</button><button type="button" class="choice " aria-pressed="false"><span class="lamp"></span>বাতিল ও মেয়াদোত্তীর্ণ</button></div><div class="wrap"><button type="button" class="choice on " aria-pressed="true"><span class="lamp"></span>সময়মতো এসেছেন</button><button type="button" class="choice " aria-pressed="false"><span class="lamp"></span>ভদ্র আচরণ</button></div></div></figure><figure><figcaption>Loading switches</figcaption><div class="switches"><div class="skeleton"></div><div class="skeleton"></div></div></figure></div></section>
+<section class="group" aria-labelledby="s5"><h2 id="s5">5. Form fields</h2><div class="examples"><figure><figcaption>Text, password, error</figcaption><div class="stack"><div class="field"><label for="f1">এলাকা (বাধ্যতামূলক)</label><div class="control"><input id="f1" class="" type="text" value="" placeholder="যেমন: ধানমন্ডি, মিরপুর ১০"></div></div><div class="field"><label for="f2">পাসওয়ার্ড</label><div class="control"><input id="f2" class="" type="password" value="password" placeholder=""><button type="button" class="reveal"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#eye"/></svg>দেখুন</button></div><p class="hint">কমপক্ষে ৮ অক্ষরের হতে হবে</p></div><div class="field bad"><label for="f3">মোবাইল নম্বর</label><div class="control"><input id="f3" class="" type="text" value="01XXX" placeholder="" aria-invalid="true" aria-describedby="f3-e"></div><p class="error" id="f3-e"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#circle-alert"/></svg><span>সঠিক বাংলাদেশি মোবাইল নম্বর দিন</span></p></div></div></figure><figure><figcaption>Long text with counter</figcaption><div class="field"><div class="between"><label for="f4">সমস্যার বিবরণ (ঐচ্ছিক)</label><span class="small soft">২৮/৫০০</span></div><div class="control"><textarea id="f4" rows="3">বসার ঘরের সিলিং ফ্যান ঘুরছে না</textarea></div></div></figure><figure><figcaption>Code entry (one field) and money entry</figcaption><div class="stack"><div class="field"><label for="f5">৬ সংখ্যার কোড</label><div class="control"><input id="f5" class="digits" type="text" value="482913" placeholder=""></div></div><div class="pair"><div class="field"><label for="f6">মজুরি</label><div class="control"><span class="tk-prefix" aria-hidden="true">৳</span><input id="f6" class="money" type="text" value="500" placeholder=""></div></div><div class="field"><label for="f7">মালামাল</label><div class="control"><span class="tk-prefix" aria-hidden="true">৳</span><input id="f7" class="money" type="text" value="300" placeholder=""></div></div></div></div></figure><figure><figcaption>Add photo</figcaption><div class="field"><span class="label">সমস্যার ছবি (ঐচ্ছিক)</span><button type="button" class="photo-pick"><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#camera"/></svg>ছবি যোগ করুন</button><p class="hint">সর্বোচ্চ ৫ মেগাবাইটের একটি ছবি</p></div></figure><figure><figcaption>Map</figcaption><div class="plate stack"><h3 class="t-section">মানচিত্রে লোকেশন পিন (ঐচ্ছিক)</h3><button type="button" class="btn outline"><svg class="ic" width="21" height="21" aria-hidden="true"><use href="#crosshair"/></svg>আমার লোকেশন যোগ করুন</button><div class="map"><span class="small">© OpenStreetMap</span></div></div></figure></div></section>
+<section class="group" aria-labelledby="s6"><h2 id="s6">6. Progress</h2><div class="examples"><figure><figcaption>Job: six breakers</figcaption><div class="progress"><ol class="breakers" style="--n: 6"><li class="on"><span class="lever"></span></li><li class="on" aria-current="step"><span class="lever"></span></li><li class=""><span class="lever"></span></li><li class=""><span class="lever"></span></li><li class=""><span class="lever"></span></li><li class=""><span class="lever"></span></li></ol><p><span class="soft">ধাপ ২ / ৬:</span> <strong>ইলেকট্রিশিয়ান আসছেন</strong></p></div></figure><figure><figcaption>Request: four breakers</figcaption><div class="progress"><ol class="breakers" style="--n: 4"><li class="on"><span class="lever"></span></li><li class="on"><span class="lever"></span></li><li class="on" aria-current="step"><span class="lever"></span></li><li class=""><span class="lever"></span></li></ol><p><span class="soft">ধাপ ৩ / ৪:</span> <strong>ইলেকট্রিশিয়ান</strong></p></div></figure><figure><figcaption>Job ended early: no breakers</figcaption><div class="notice bad"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#circle-x"/></svg><span>সাড়া পাওয়া যায়নি</span></div></figure></div></section>
+<section class="group" aria-labelledby="s7"><h2 id="s7">7. Codes</h2><div class="examples"><figure><figcaption>Start code</figcaption><div class="plate" style="text-align: center"><h3 class="t-section">শুরুর কোড</h3><div class="code" role="img" aria-label="কোড 4 8 2 7"><span>4</span><span>8</span><span>2</span><span>7</span></div><p class="soft">ইলেকট্রিশিয়ান বাসায় পৌঁছালে তাঁকে এই কোডটি বলুন।</p></div></figure><figure><figcaption>Finish code (always with the warning)</figcaption><div class="plate" style="text-align: center"><h3 class="t-section">শেষের কোড</h3><div class="code" role="img" aria-label="কোড 9 3 6 1"><span>9</span><span>3</span><span>6</span><span>1</span></div><div style="text-align: left"><div class="notice warn"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#triangle-alert"/></svg><span>কাজ দেখে সন্তুষ্ট হলে তবেই এই কোড দিন।</span></div></div></div></figure><figure><figcaption>Demo phone code: six boxes</figcaption><div class="plate"><div class="notice warn"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#info"/></svg><span>ডেমো মোড: এসএমএস চালু নেই। আপনার কোড:</span></div><div class="code six" role="img" aria-label="কোড 4 8 2 9 1 3"><span>4</span><span>8</span><span>2</span><span>9</span><span>1</span><span>3</span></div></div></figure></div></section>
+<section class="group" aria-labelledby="s8"><h2 id="s8">8. Prices and bills</h2><div class="examples"><figure><figcaption>Price to approve, and bill to pay</figcaption><dl class="plate"><div class="bill-row"><dt>মজুরি</dt><dd><span class="price bill"><span class="tk">৳</span><span>৫০০</span></span></dd></div><div class="bill-row"><dt>মালামাল</dt><dd><span class="price bill"><span class="tk">৳</span><span>৩০০</span></span></dd></div><div class="bill-row"><dt>ভিজিট ফি</dt><dd><span class="soft">মওকুফ</span></dd></div><div class="bill-row total"><dt>মোট</dt><dd><span class="price total "><span class="tk">৳</span><span>৮০০</span></span></dd></div></dl></figure><figure><figcaption>Very large total moves to its own line</figcaption><dl class="plate"><div class="bill-row"><dt>মজুরি</dt><dd><span class="price bill"><span class="tk">৳</span><span>১,০০০,০০০</span></span></dd></div><div class="bill-row total"><dt>মোট</dt><dd><span class="price total long"><span class="tk">৳</span><span>২,০০০,০০০</span></span></dd></div></dl></figure><figure><figcaption>Receipt</figcaption><div class="plate"><div class="between" style="margin-bottom: 14px"><h3 class="t-section">পেমেন্ট রসিদ</h3><span class="badge good"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#circle-check"/></svg>পরিশোধিত</span></div><dl class="facts"><div class="bill-row"><dt>কাজ নম্বর</dt><dd>নং ১০২৪</dd></div><div class="bill-row"><dt>তারিখ ও সময়</dt><dd>২৫ ডিসেম্বর ২০২৬, বিকাল ৪:৩০</dd></div><div class="bill-row"><dt>পেমেন্টের মাধ্যম</dt><dd>বিকাশ</dd></div><div class="bill-row total"><dt>মোট পরিশোধিত</dt><dd><span class="price total "><span class="tk">৳</span><span>৮০০</span></span></dd></div></dl></div></figure></div></section>
+<section class="group" aria-labelledby="s9"><h2 id="s9">9. Badges and messages</h2><div class="examples"><figure><figcaption>Job status badges</figcaption><div class="wrap"><span class="badge good"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#clock"/></svg>ইলেকট্রিশিয়ানের উত্তরের অপেক্ষায়</span><span class="badge good"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#user-check"/></svg>ইলেকট্রিশিয়ান আসছেন</span><span class="badge good"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#search"/></svg>সমস্যা পরীক্ষা করা হচ্ছে</span><span class="badge good"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#wrench"/></svg>কাজ চলছে</span><span class="badge warn"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#banknote"/></svg>পেমেন্ট বাকি</span><span class="badge good"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#circle-check"/></svg>কাজ সম্পন্ন</span><span class="badge bad"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#circle-x"/></svg>বাতিল হয়েছে</span></div></figure><figure><figcaption>Other badges</figcaption><div class="wrap"><span class="badge good"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#shield-check"/></svg>যাচাইকৃত</span><span class="badge warn">নমুনা তথ্য</span><span class="badge ">নতুন</span><span class="badge ">ফ্যানের সমস্যা</span></div></figure><figure><figcaption>Messages: good, warning, danger</figcaption><div class="stack"><div class="notice "><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#circle-check"/></svg><span>দাম অনুমোদন করলে ভিজিট ফি লাগবে না।</span></div><div class="notice warn"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#info"/></svg><span>এটি ডেমো। এখানে আসল টাকা লেনদেন হয় না।</span></div><div class="notice bad"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#triangle-alert"/></svg><span>আগে মেইন সুইচ বন্ধ করুন। আগুন বা বিপদ হলে ৯৯৯ নম্বরে কল করুন।</span></div></div></figure><figure><figcaption>Loading, error, empty</figcaption><div class="stack"><div class="plate wrap soft"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#refresh-cw"/></svg>লোড হচ্ছে...</div><div class="plate stack"><p class="error" style="font-size: 17px"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#circle-alert"/></svg><span>সার্ভারের সাথে সংযোগ করা যাচ্ছে না।</span></p><button type="button" class="btn quiet"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#refresh-cw"/></svg>আবার চেষ্টা করুন</button></div><div class="plate stack" style="text-align: center; align-items: center"><span style="color: var(--green)"><svg class="ic" width="40" height="40" aria-hidden="true"><use href="#clipboard-list"/></svg></span><h3 class="t-section">এখনো কোনো কাজ বুক করা হয়নি</h3><button type="button" class="btn main"><svg class="ic" width="23" height="23" aria-hidden="true"><use href="#search"/></svg>ইলেকট্রিশিয়ান খুঁজুন</button></div></div></figure></div></section>
+<section class="group" aria-labelledby="s10"><h2 id="s10">10. Electrician, history and reviews</h2><div class="examples"><figure><figcaption>Electrician in the list</figcaption><article class="plate stack"><div class="person"><img class="face big" src="../../apps/web/public/images/rahim-uddin.svg" alt="রহিম উদ্দিন"><div><p class="name">রহিম উদ্দিন</p><p class="wrap" style="gap: 4px 12px"><span class="verified"><svg class="ic" width="19" height="19" aria-hidden="true"><use href="#shield-check"/></svg>যাচাইকৃত</span><span class="badge warn">নমুনা তথ্য</span></p></div></div><p class="wrap" style="gap: 4px 16px"><span class="stars"><svg class="ic star full" width="22" height="22" aria-hidden="true"><use href="#star"/></svg><strong>৪.৭</strong> <span class="soft">(১২টি রিভিউ)</span></span><span>৮ বছরের অভিজ্ঞতা</span></p><dl class="facts"><div class="bill-row"><dt>ভিজিট ফি</dt><dd><span class="price "><span class="tk">৳</span><span>১৫০</span></span></dd></div><div class="bill-row"><dt>সাধারণ মজুরি</dt><dd><span class="price "><span class="tk">৳</span><span>২০০ – ৬০০</span></span></dd></div></dl><button type="button" class="btn main"><svg class="ic" width="23" height="23" aria-hidden="true"><use href="#user-check"/></svg>এই ইলেকট্রিশিয়ানকে ডাকুন</button><button type="button" class="btn quiet">প্রোফাইল দেখুন</button></article></figure><figure><figcaption>Assigned electrician</figcaption><div class="plate stack"><div class="person"><img class="face " src="../../apps/web/public/images/rahim-uddin.svg" alt="রহিম উদ্দিন"><div><p class="name">রহিম উদ্দিন</p><span class="verified"><svg class="ic" width="19" height="19" aria-hidden="true"><use href="#shield-check"/></svg>যাচাইকৃত</span></div></div><a class="btn outline" href="#"><svg class="ic" width="21" height="21" aria-hidden="true"><use href="#phone"/></svg><span class="nowrap">কল করুন</span><span class="phone"><span>01XXX</span><span>XXXXXX</span></span></a></div></figure><figure><figcaption>Job in history</figcaption><article class="plate stack"><div class="person"><span style="color: var(--green)"><svg class="ic" width="34" height="34" aria-hidden="true"><use href="#fan"/></svg></span><div><p class="name">ফ্যানের সমস্যা</p><p class="small soft"><span class="nowrap">কাজ নং ১০২৪,</span> <span class="nowrap">২৫ ডিসেম্বর ২০২৬, বিকাল ৪:৩০</span></p></div></div><div><span class="badge good"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#circle-check"/></svg>কাজ সম্পন্ন</span></div><div class="between"><span>রহিম উদ্দিন</span><span class="price bill"><span class="tk">৳</span><span>৮০০</span></span></div><button type="button" class="btn main"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#star"/></svg>রেটিং দিন</button><div class="pair long"><button type="button" class="btn quiet">বিস্তারিত দেখুন</button><button type="button" class="btn quiet">আবার বুক করুন</button></div></article></figure><figure><figcaption>Give stars, and a saved review</figcaption><div class="stack"><div class="plate"><p class="label" style="margin-bottom: 8px">কত স্টার দেবেন? (বাধ্যতামূলক)</p><div class="star-pick"><button type="button" aria-label="১ স্টার" aria-pressed="false"><svg class="ic star full" width="30" height="30" aria-hidden="true"><use href="#star"/></svg></button><button type="button" aria-label="২ স্টার" aria-pressed="false"><svg class="ic star full" width="30" height="30" aria-hidden="true"><use href="#star"/></svg></button><button type="button" aria-label="৩ স্টার" aria-pressed="false"><svg class="ic star full" width="30" height="30" aria-hidden="true"><use href="#star"/></svg></button><button type="button" aria-label="৪ স্টার" aria-pressed="true"><svg class="ic star full" width="30" height="30" aria-hidden="true"><use href="#star"/></svg></button><button type="button" aria-label="৫ স্টার" aria-pressed="false"><svg class="ic star" width="30" height="30" aria-hidden="true"><use href="#star"/></svg></button></div></div><div class="plate"><div class="between"><strong>তানভীর হোসেন</strong><span class="small soft">২৫ ডিসেম্বর ২০২৬</span></div><span class="stars" role="img" aria-label="৫ এর মধ্যে ৪"><svg class="ic star full" width="22" height="22" aria-hidden="true"><use href="#star"/></svg><svg class="ic star full" width="22" height="22" aria-hidden="true"><use href="#star"/></svg><svg class="ic star full" width="22" height="22" aria-hidden="true"><use href="#star"/></svg><svg class="ic star full" width="22" height="22" aria-hidden="true"><use href="#star"/></svg><svg class="ic star" width="22" height="22" aria-hidden="true"><use href="#star"/></svg><strong>৪/৫</strong></span><p>সমস্যা দ্রুত ঠিক করে দিয়েছেন।</p></div></div></figure><figure><figcaption>Job timeline</figcaption><div class="plate"><h3 class="t-section" style="margin-bottom: 12px">কাজের বিবরণী ও সময়রেখা</h3><ol class="timeline"><li><p>সেবার অনুরোধ পাঠানো হয়েছে</p><p class="small soft">২৫ ডিসেম্বর ২০২৬, বিকাল ৪:৩০</p></li><li><p>ইলেকট্রিশিয়ান ৳৮০০ দাম পাঠিয়েছেন</p><p class="small soft">২৫ ডিসেম্বর ২০২৬, বিকাল ৪:৫২</p></li></ol></div></figure></div></section>
+<section class="group" aria-labelledby="s11"><h2 id="s11">11. Page frame</h2><div class="examples"><figure><figcaption>Phone menu</figcaption><nav class="plate menu" style="padding: 4px 18px" aria-label="মোবাইল নেভিগেশন"><a href="#" aria-current="page"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#house"/></svg>হোম</a><a href="#"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#search"/></svg>ইলেকট্রিশিয়ান খুঁজুন</a><a href="#"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#clipboard-list"/></svg>আমার কাজসমূহ</a><a href="#"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#circle-help"/></svg>সাহায্য ও নিয়ম</a><a href="#"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#user"/></svg>প্রোফাইল</a><a href="#"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#log-out"/></svg>লগ আউট</a></nav></figure><figure><figcaption>Running job bar (home)</figcaption><div class="plate current jobbar"><div><p class="soft">আপনার একটি চলমান কাজ আছে:</p><p class="name">ফ্যানের সমস্যা</p><p style="margin-top: 6px"><span class="badge good"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#user-check"/></svg>ইলেকট্রিশিয়ান আসছেন</span></p></div><button type="button" class="btn outline">কাজের অবস্থা দেখুন<svg class="ic" width="21" height="21" aria-hidden="true"><use href="#arrow-right"/></svg></button></div></figure><figure><figcaption>Confirm dialog</figcaption><div class="shade"><div class="plate stack"><h3 class="t-section">কাজটি বাতিল করতে চান?</h3><p class="soft">বাতিল করলে এই অনুরোধটি বন্ধ হয়ে যাবে।</p><button type="button" class="btn danger-main">বাতিল করুন</button><button type="button" class="btn quiet">পেছনে যান</button></div></div></figure><figure><figcaption>Footer</figcaption><footer class="foot between"><strong>মিস্ত্রিভাই</strong><a class="link" href="#">সাহায্য ও নিয়ম</a><span>মিস্ত্রিভাই — নিরাপদ ও স্বচ্ছ ইলেকট্রিক্যাল সেবা</span></footer></figure></div></section>
+</main>
+</body>
+</html>
