@@ -38,7 +38,7 @@ import { apiFetch } from "../lib/api";
 
 export function RequestProblemPage() {
   const { draft, photoPreviewUrl, updateDraft, setPhoto } = useRequestDraft();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -69,11 +69,12 @@ export function RequestProblemPage() {
   useEffect(() => {
     const fromQuery = searchParams.get("problem");
     if (fromQuery && problemTypes.some((p) => p.id === fromQuery)) {
-      if (draft.problemTypeId !== fromQuery) {
-        updateDraft({ problemTypeId: fromQuery });
-      }
+      updateDraft({ problemTypeId: fromQuery });
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("problem");
+      setSearchParams(nextParams, { replace: true });
     }
-  }, [searchParams, problemTypes, draft.problemTypeId, updateDraft]);
+  }, [searchParams, setSearchParams, problemTypes, updateDraft]);
 
   const showSafetyAlert =
     draft.hasHazard || draft.problemTypeId === "short_circuit";
