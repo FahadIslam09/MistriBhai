@@ -10,6 +10,7 @@ dotenv.config();
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  HOST: z.string().min(1).default("127.0.0.1"),
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z
     .string()
@@ -19,6 +20,9 @@ const envSchema = z.object({
     .string()
     .min(1)
     .default("postgresql://postgres@127.0.0.1:5433/mistribhai_test"),
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(30).default(8),
+  UPLOADS_DIR: z.string().optional().default(""),
+  SWEEP_INTERVAL_MS: z.coerce.number().int().min(1000).default(15_000),
   WEB_URL: z.string().url().default("http://localhost:5173"),
   API_URL: z.string().url().default("http://localhost:4000"),
   BETTER_AUTH_URL: z.string().url().default("http://localhost:4000"),

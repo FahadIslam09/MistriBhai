@@ -5,9 +5,12 @@ import { fileURLToPath } from "node:url";
 import multer from "multer";
 import sharp from "sharp";
 import { MAX_UPLOAD_BYTES } from "@mistribhai/shared";
+import { env } from "../config/env.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const DEFAULT_UPLOADS_DIR = path.resolve(__dirname, "../../uploads");
+export const DEFAULT_UPLOADS_DIR = env.UPLOADS_DIR
+  ? path.resolve(env.UPLOADS_DIR)
+  : path.resolve(__dirname, "../../uploads");
 
 export const photoUploadMiddleware = multer({
   storage: multer.memoryStorage(),

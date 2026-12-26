@@ -8,6 +8,9 @@ export function createAuth(pool: Pool) {
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins: [env.WEB_URL, env.API_URL],
+    advanced: {
+      useSecureCookies: env.BETTER_AUTH_URL.startsWith("https://"),
+    },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,

@@ -4,7 +4,7 @@ import { env } from "../config/env.js";
 export function createPool(connectionString = env.DATABASE_URL): Pool {
   return new Pool({
     connectionString,
-    max: 15,
+    max: env.DB_POOL_MAX,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
   });

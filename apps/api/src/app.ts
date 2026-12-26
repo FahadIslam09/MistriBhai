@@ -46,9 +46,14 @@ export function createApp({
     })
   );
 
+  const allowedOrigins =
+    env.NODE_ENV === "production"
+      ? [env.WEB_URL]
+      : [env.WEB_URL, "http://127.0.0.1:5173", "http://localhost:5173"];
+
   app.use(
     cors({
-      origin: [env.WEB_URL, "http://127.0.0.1:5173", "http://localhost:5173"],
+      origin: allowedOrigins,
       credentials: true,
     })
   );

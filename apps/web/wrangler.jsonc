@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/configuration/schema.json",
+  "name": "mistribhai",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/socket.io/*"]
+  },
+  "vars": {
+    "API_ORIGIN": "https://mistribhai-api.neonweb.xyz"
+  },
+  "routes": [
+    {
+      "pattern": "mistribhai.neonweb.xyz",
+      "custom_domain": true
+    }
+  ]
+}

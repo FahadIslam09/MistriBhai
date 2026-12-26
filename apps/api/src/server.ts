@@ -17,9 +17,14 @@ async function main() {
 
   const httpServer = http.createServer();
 
+  const allowedOrigins =
+    env.NODE_ENV === "production"
+      ? [env.WEB_URL]
+      : [env.WEB_URL, "http://127.0.0.1:5173", "http://localhost:5173"];
+
   const io = new SocketIOServer(httpServer, {
     cors: {
-      origin: [env.WEB_URL, "http://127.0.0.1:5173", "http://localhost:5173"],
+      origin: allowedOrigins,
       credentials: true,
     },
   });
@@ -76,7 +81,7 @@ async function main() {
   const app = createApp({ pool, realtime });
   httpServer.on("request", app);
 
-  // Sweep overdue searching deadlines on startup and every 5 seconds (A4.4)
+  // Sweep overdue searching deadlines on startup and periodically (A4.4)
   await expireOverdueJobs(pool, realtime);
   const sweepTimer = setInterval(() => {
     expireOverdueJobs(pool, realtime).catch((err) => {
@@ -84,10 +89,10 @@ async function main() {
         message: err instanceof Error ? err.message : String(err),
       });
     });
-  }, 5000);
+  }, env.SWEEP_INTERVAL_MS);
 
-  httpServer.listen(env.PORT, () => {
-    logger.info(`MistriBhai API listening on http://127.0.0.1:${env.PORT}`);
+  httpServer.listen(env.PORT, env.HOST, () => {
+    logger.info(`MistriBhai API listening on http://${env.HOST}:${env.PORT}`);
   });
 
   const shutdown = async () => {
