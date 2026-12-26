@@ -41,6 +41,13 @@ export function LocationMapPicker({
           lat !== null && lng !== null ? [lng, lat] : DEFAULT_CENTER,
         zoom: lat !== null && lng !== null ? 15 : 12,
         attributionControl: false,
+        locale: {
+          "Map.Title": bn.request.location.mapTitle,
+          "Marker.Title": bn.request.location.mapMarkerTitle,
+          "NavigationControl.ZoomIn": bn.request.location.mapZoomIn,
+          "NavigationControl.ZoomOut": bn.request.location.mapZoomOut,
+          "NavigationControl.ResetBearing": bn.request.location.mapResetNorth,
+        },
       });
     } catch {
       setMapFailed(true);
