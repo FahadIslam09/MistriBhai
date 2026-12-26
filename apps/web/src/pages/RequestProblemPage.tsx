@@ -155,6 +155,9 @@ export function RequestProblemPage() {
                       onClick={() => {
                         updateDraft({ problemTypeId: pt.id });
                         setProblemError("");
+                        if (pt.id !== "other") {
+                          setDescriptionError("");
+                        }
                       }}
                     />
                   ))}
