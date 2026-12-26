@@ -55,7 +55,13 @@ async function main() {
   console.log("2. Starting MistriBhai API and Web server for E2E...");
   const apiProc = spawn(process.execPath, ["apps/api/dist/server.js"], {
     cwd: rootDir,
-    env: { ...process.env, NODE_ENV: "development" },
+    env: {
+      ...process.env,
+      NODE_ENV: "development",
+      SMTP_HOST: "",
+      SMTP_USER: "",
+      SMTP_PASS: "",
+    },
     stdio: ["ignore", emailLogFd, "inherit"],
   });
 
